@@ -50,6 +50,7 @@ interface FormState {
   allDay: boolean;
   startLocal: string;
   endLocal: string;
+  autoEnd: boolean;
   dateLocal: string;
   dateEndLocal: string;
   note: string;
@@ -83,6 +84,7 @@ function initialState(
       allDay: false,
       startLocal: seededStart,
       endLocal: seededEnd,
+      autoEnd: true,
       dateLocal: seed?.date ?? seededStart.slice(0, 10),
       dateEndLocal: seed?.date ?? seededStart.slice(0, 10),
       note: '',
@@ -109,6 +111,7 @@ function initialState(
     endLocal: editing.endsAt
       ? utcIsoToLocalInput(editing.endsAt)
       : `${editing.eventDate ?? todayLocalDate()}T10:00`,
+    autoEnd: false,
     dateLocal:
       editing.eventDate ??
       (editing.startsAt
@@ -228,6 +231,19 @@ export function EventFormSheet({
     setForm((f) => ({ ...f, [key]: value }));
     setErrorKey(null);
   };
+  const changeStart = (startLocal: string) => {
+    const valid = Number.isFinite(new Date(startLocal).getTime());
+    setForm((current) => ({
+      ...current,
+      startLocal,
+      endLocal: current.autoEnd && valid ? plusMinutesLocal(startLocal, 60) : current.endLocal,
+    }));
+    setErrorKey(null);
+  };
+  const changeEnd = (endLocal: string) => {
+    setForm((current) => ({ ...current, endLocal, autoEnd: false }));
+    setErrorKey(null);
+  };
   const toggleAllDay = (allDay: boolean) => {
     setForm((current) => {
       if (allDay) {
@@ -333,6 +349,7 @@ export function EventFormSheet({
               setForm((current) => ({
                 ...current,
                 ...applied,
+                autoEnd: current.autoEnd && tag.allDay,
                 stampId: tag.stampId ?? null,
                 stampOnly: Boolean(tag.stampId && !tag.name.trim()),
               }));
@@ -421,7 +438,7 @@ export function EventFormSheet({
               <input
                 type="datetime-local"
                 value={form.startLocal}
-                onChange={(e) => set('startLocal', e.target.value)}
+                onChange={(e) => changeStart(e.target.value)}
                 required
                 className="min-h-11 rounded-sm border border-border-hairline bg-surface-base px-3 text-body"
               />
@@ -431,7 +448,7 @@ export function EventFormSheet({
               <input
                 type="datetime-local"
                 value={form.endLocal}
-                onChange={(e) => set('endLocal', e.target.value)}
+                onChange={(e) => changeEnd(e.target.value)}
                 required
                 className="min-h-11 rounded-sm border border-border-hairline bg-surface-base px-3 text-body"
               />

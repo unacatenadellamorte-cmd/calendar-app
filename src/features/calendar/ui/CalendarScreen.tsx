@@ -15,7 +15,7 @@ import {
   weekRowOf,
   ymd,
 } from '@/lib/calendar-view';
-import { isValidLocalDate, todayLocalDate } from '@/lib/datetime';
+import { isValidLocalDate, nowLocalInput, todayLocalDate } from '@/lib/datetime';
 import { useCalendars } from '@/features/calendars/model/useCalendars';
 import { useEvents } from '@/features/events/model/useEvents';
 import { EventFormSheet, type EventSeed } from '@/features/events/ui/EventFormSheet';
@@ -307,7 +307,11 @@ export function CalendarScreen({
           >
             {t('＋シフト')}
           </button>
-          <button type="button" onClick={() => openCreate()} className="min-h-11 px-1 text-meta text-accent">
+          <button
+            type="button"
+            onClick={() => openCreate({ startLocal: `${cursor}T${nowLocalInput().slice(11)}` })}
+            className="min-h-11 px-1 text-meta text-accent"
+          >
             {t('＋予定')}
           </button>
         </div>

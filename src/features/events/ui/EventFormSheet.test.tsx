@@ -334,6 +334,19 @@ describe('EventFormSheet', () => {
     expect(screen.getByLabelText('終了')).toHaveValue('2026-09-20T15:00');
   });
 
+  it('開始の変更から1時間後を補い、手動で変更した終了は保持する', () => {
+    setup({ seed: { date: '2026-12-31' } });
+    const start = screen.getByLabelText('開始');
+    const end = screen.getByLabelText('終了');
+    fireEvent.change(start, { target: { value: '2026-12-31T23:30' } });
+    expect(end).toHaveValue('2027-01-01T00:30');
+    fireEvent.change(start, { target: { value: '' } });
+    expect(end).toHaveValue('2027-01-01T00:30');
+    fireEvent.change(end, { target: { value: '2027-01-01T01:45' } });
+    fireEvent.change(start, { target: { value: '2027-01-01T00:10' } });
+    expect(end).toHaveValue('2027-01-01T01:45');
+  });
+
   it('編集中に onDelete を渡すと削除ボタンが出て、押すと onDelete + onClose', async () => {
     const user = userEvent.setup();
     const editing = {

@@ -141,6 +141,16 @@ describe('CalendarScreen', () => {
     expect(screen.getByRole('button', { name: '＋シフト' })).toHaveClass('min-h-11');
   });
 
+  it('ヘッダーの＋予定はカレンダーの選択日と現在の時刻を引き継ぐ', async () => {
+    vi.setSystemTime(new Date(2026, 8, 8, 14, 25));
+    const user = userEvent.setup();
+    render(<CalendarScreen />);
+    await user.click(screen.getByRole('button', { name: '9月20日を開く' }));
+    await user.click(screen.getByRole('button', { name: '＋予定' }));
+    expect(screen.getByLabelText('開始')).toHaveValue('2026-09-20T14:25');
+    expect(screen.getByLabelText('終了')).toHaveValue('2026-09-20T15:25');
+  });
+
   it('ロック中の秘密予定を削除したUndoバーはタイトルを表示しない', () => {
     evState.pendingDelete = { ...sampleEvent, title: '秘密の給与予定', isSecret: true };
     render(<CalendarScreen />);
