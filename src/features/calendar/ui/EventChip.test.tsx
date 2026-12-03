@@ -128,9 +128,9 @@ it('自作予定は指定色で塗り、外部予定は元の色バー表示を�
   );
   expect(container.querySelector('button')).toHaveStyle({
     backgroundColor: '#FFCC00',
-    color: '#111827',
     borderLeftWidth: '0',
   });
+  expect(container.querySelector('button')!.style.color).toBe('var(--metal-label-ink, #111827)');
   rerender(
     <EventChip
       event={{ ...event, source: 'google', labelColor: '#FFCC00' }}

@@ -19,8 +19,8 @@ it('一覧・日別・ホーム共通ラベルで自作だけを塗る', () => {
   );
   expect(screen.getByText('会議')).toHaveStyle({
     backgroundColor: '#FFCC00',
-    color: '#111827',
   });
+  expect(screen.getByText('会議').style.color).toBe('var(--metal-label-ink, #111827)');
   expect(container.querySelector('[aria-hidden]')).toBeNull();
   rerender(
     <EventListItem
@@ -31,8 +31,8 @@ it('一覧・日別・ホーム共通ラベルで自作だけを塗る', () => {
   );
   expect(screen.getByText('会議')).toHaveStyle({
     backgroundColor: '#0072B2',
-    color: '#FFFFFF',
   });
+  expect(screen.getByText('会議').style.color).toBe('var(--metal-label-ink, #FFFFFF)');
   for (const source of ['google', 'device'] as const) {
     rerender(
       <EventListItem event={{ ...event, source }} calendar={calendar} onEdit={vi.fn()} />,
