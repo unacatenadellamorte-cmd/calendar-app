@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GoogleAuthorizationPlugin.class);
         registerPlugin(DevicePhotosPlugin.class);
+        registerPlugin(ShiftPhotoOcrPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

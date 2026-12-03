@@ -1,4 +1,6 @@
 import { useLocation, useRoutes, useSearchParams, type RouteObject } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { t } from '@/i18n';
 import { AppShell } from './AppShell';
 import { HomeScreen } from '@/features/home/ui/HomeScreen';
 import { CalendarScreen } from '@/features/calendar/ui/CalendarScreen';
@@ -14,6 +16,8 @@ import { DeviceCalendarPicker } from '@/features/connections/ui/DeviceCalendarPi
 import { ProfileScreen } from '@/features/profile/ui/ProfileScreen';
 import { SecretModeSettingsScreen } from '@/features/settings/ui/SecretModeSettingsScreen';
 import { isValidLocalDate } from '@/lib/datetime';
+
+const ShiftPhotoImportScreen = lazy(() => import('@/features/shifts/ui/ShiftPhotoImportScreen'));
 
 /**
  * `/calendar?date=YYYY-MM-DD`(ホームの代表予定タップ等)と
@@ -65,6 +69,11 @@ const routes: RouteObject[] = [
       { path: 'profile', element: <ProfileScreen /> },
       // タブ外。カレンダー画面ヘッダーの「シフトを追加」から遷移(月表示タップ再設計でシート→専用ページ化)。
       { path: 'shifts/add', element: <QuickShiftScreen /> },
+      { path: 'shifts/photo', element: (
+        <Suspense fallback={<p role="status">{t('読み込み中…')}</p>}>
+          <ShiftPhotoImportScreen />
+        </Suspense>
+      ) },
       // タブ外。Google OAuth のリダイレクト先(Story 3.1)。
       { path: 'connections/google/callback', element: <GoogleCallbackScreen /> },
       // タブ外。設定の接続欄から遷移(Story 3.2)。

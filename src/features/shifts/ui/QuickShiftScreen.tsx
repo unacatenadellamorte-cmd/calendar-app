@@ -69,6 +69,14 @@ export function QuickShiftScreen() {
   return (
     <Screen title={t('シフトを追加')}>
       <div className="quick-shift-panel flex flex-col gap-4">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => navigate('/shifts/photo')}
+          className="min-h-11 rounded-md border border-border-hairline bg-surface-raised px-3 text-left font-semibold text-accent disabled:opacity-50"
+        >
+          {t('勤務表を写真から取り込む')}
+        </button>
         <label className="flex flex-col gap-1">
           <span className="text-meta text-ink-secondary">{t('起点日')}</span>
           <input
