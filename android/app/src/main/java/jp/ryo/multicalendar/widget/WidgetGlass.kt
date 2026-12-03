@@ -109,9 +109,32 @@ internal fun widgetRippleResource(appearance: WidgetAppearance): Int = when (app
     else -> R.drawable.widget_touch_feedback
 }
 
+internal fun widgetMetalLabelResource(metal: WidgetMetal): Int? = when (metal) {
+    WidgetMetal.GOLD -> R.drawable.widget_metal_label_gold
+    WidgetMetal.SILVER -> R.drawable.widget_metal_label_silver
+    WidgetMetal.NONE -> null
+}
+
+internal fun widgetMetalLabelInk(metal: WidgetMetal): Color? = when (metal) {
+    WidgetMetal.GOLD -> Color(0xFF2D160B)
+    WidgetMetal.SILVER -> Color(0xFF182835)
+    WidgetMetal.NONE -> null
+}
+
+/** ラベルの文字は端末で表示し、Blenderから書き出した面と縁だけを共有する。 */
+internal fun GlanceModifier.widgetAgendaLabel(eventColor: Color, filled: Boolean, appearance: WidgetAppearance): GlanceModifier {
+    val metal = widgetMetalLabelResource(appearance.metal)
+    return when {
+        metal != null -> background(ImageProvider(metal))
+        filled -> background(eventColor)
+        else -> this
+    }
+}
+
 /** TextViewのクリップ差に依存せず、小さな操作面にも丸い縁を描く。 */
 @Composable
 internal fun GlanceModifier.widgetControlBackground(appearance: WidgetAppearance): GlanceModifier {
+    widgetMetalLabelResource(appearance.metal)?.let { return background(ImageProvider(it)) }
     val image = remember(appearance) {
         val bitmap = Bitmap.createBitmap(96, 108, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)

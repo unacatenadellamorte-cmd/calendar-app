@@ -78,23 +78,29 @@ internal fun CalendarWidgetDayCell(
                 }
             }
             visibleEvents.forEach { event ->
+                val joinedBefore = event.id.isNotBlank() && event.id in previousVisibleIds
+                val joinedAfter = event.id.isNotBlank() && event.id in nextVisibleIds
+                val metalInk = if (!joinedBefore && !joinedAfter) widgetMetalLabelInk(appearance.metal) else null
                 // 色マーカーは行背景へ描き、予定の多い月でもTextViewの数を増やさない。
                 Text(
                     text = (if (event.filledLabel || connectedLabels) "" else "▎") + widgetContinuationTitle(event, day,
-                        event.id.isNotBlank() && event.id in previousVisibleIds,
-                        event.id.isNotBlank() && event.id in nextVisibleIds),
+                        joinedBefore, joinedAfter),
                     modifier = GlanceModifier.fillMaxWidth().height((WIDGET_EVENT_LINE_DP * fontScale).dp).let { modifier ->
-                        if (event.filledLabel && !connectedLabels) modifier
+                        if (metalInk != null && !connectedLabels) modifier
+                            .widgetAgendaLabel(widgetEventColor(event.colorHex, appearance.accentColor), event.filledLabel, appearance)
+                            .padding(horizontal = 2.dp)
+                        else if (metalInk != null) modifier.padding(start = 5.dp)
+                        else if (event.filledLabel && !connectedLabels) modifier
                             .background(widgetEventColor(event.colorHex, appearance.primaryTextColor)).cornerRadius(2.dp)
                             .padding(horizontal = 1.dp)
                         else if (!event.filledLabel && connectedLabels) modifier.padding(start = 5.dp)
                         else modifier.padding(start = 2.dp)
                     },
                     style = TextStyle(fontSize = widgetEventTitleSp(
-                        if (!event.filledLabel && connectedLabels) titleWidthDp - 3f else titleWidthDp,
+                        if ((!event.filledLabel && connectedLabels) || metalInk != null) titleWidthDp - 3f else titleWidthDp,
                         event.filledLabel, appearance.appFontScale, systemFontScale,
-                    ).sp, fontWeight = FontWeight.Medium, color = ColorProvider(
-                        if (event.filledLabel) widgetFilledLabelTextColor(widgetEventColor(event.colorHex, appearance.primaryTextColor))
+                    ).sp, fontWeight = if (metalInk != null) FontWeight.Bold else FontWeight.Medium, color = ColorProvider(
+                        metalInk ?: if (event.filledLabel) widgetFilledLabelTextColor(widgetEventColor(event.colorHex, appearance.primaryTextColor))
                         else appearance.primaryTextColor,
                     )),
                     maxLines = 1,

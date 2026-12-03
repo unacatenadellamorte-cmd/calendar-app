@@ -99,9 +99,11 @@ export function EventChip({
         ...(filled
           ? {
               backgroundColor: color,
-              color: labelTextColor(color),
+              color: `var(--metal-label-ink, ${labelTextColor(color)})`,
+              '--calendar-label-source-color': color,
               borderLeftWidth: 0,
-              paddingInline: 2,
+              paddingInlineEnd: 2,
+              paddingInlineStart: 'var(--metal-label-inline-start, 2px)',
             }
           : {}),
         ...(connection ? {
@@ -116,7 +118,8 @@ export function EventChip({
             borderBottomRightRadius: connection.joinedAfter ? 0 : undefined,
           } : {}),
         } : {}),
-      }}
+      } as CSSProperties}
+      data-metal-label-color={filled || undefined}
       data-event-id={event.id}
       data-joined-before={connection?.joinedBefore || undefined}
       data-joined-after={connection?.joinedAfter || undefined}

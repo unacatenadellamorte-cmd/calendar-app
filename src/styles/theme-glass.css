@@ -696,3 +696,309 @@ html:root[data-glass][data-background='custom'][data-background-screen='photo'] 
   background-image: none;
   box-shadow: none;
 }
+
+/* Blenderで計算した金属の面と、罫線・印字の凹み。カレンダー内の現在の操作領域をそのまま使う。 */
+@media (forced-colors: none) {
+  html:root[data-glass][data-theme='gold'] {
+    --carved-metal-face: url('./assets/carved-calendar-gold.webp');
+    --carved-metal-ink: #302010;
+    --carved-metal-base: #ddc6a0;
+    --carved-metal-rim: #ac752e;
+    --carved-metal-shadow: #5c3913;
+    --carved-metal-cut: rgb(87 52 14 / 50%);
+    --carved-metal-light: rgb(255 249 220 / 92%);
+    --carved-metal-button-edge: url('./assets/button-bevel-gold.webp');
+  }
+
+  html:root[data-glass][data-theme='silver'] {
+    --carved-metal-face: url('./assets/carved-calendar-silver.webp');
+    --carved-metal-ink: #283137;
+    --carved-metal-base: #d8dce0;
+    --carved-metal-rim: #a2adb5;
+    --carved-metal-shadow: #526069;
+    --carved-metal-cut: rgb(48 61 71 / 49%);
+    --carved-metal-light: rgb(255 255 255 / 88%);
+    --carved-metal-button-edge: url('./assets/button-bevel-silver-brushed.webp');
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell .calendar-glass-panel {
+    background: transparent;
+    color: var(--carved-metal-ink);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell .calendar-glass-panel[data-calendar-surface]:not(.month-event-chip)::before {
+    content: '';
+    z-index: 1;
+    padding: 0;
+    border: 8px solid transparent;
+    border-image: var(--carved-metal-button-edge) 27 stretch;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    clip-path: inset(0 round 12px);
+    mask:
+      radial-gradient(circle at top left, #000 16px, transparent 24px),
+      radial-gradient(circle at top right, #000 16px, transparent 24px),
+      radial-gradient(circle at bottom left, #000 16px, transparent 24px),
+      radial-gradient(circle at bottom right, #000 16px, transparent 24px);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell
+    .calendar-glass-panel .grid-cols-7.border-t.border-l {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell
+    .calendar-glass-panel .grid-cols-7.border-t.border-l > .month-cell {
+    background-color: transparent;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])[data-background='custom'][data-background-screen='photo'] .app-shell
+    .calendar-glass-panel .grid-cols-7.border-t.border-l > .month-cell {
+    background-color: transparent;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell
+    .calendar-glass-panel [data-testid='month-grid'] {
+    border-color: var(--carved-metal-cut);
+  }
+
+  /* 背景写真の上では文字の輪郭だけを明るくし、日付セルには下地を敷かない。 */
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])[data-background='custom'][data-background-screen='photo'] .app-shell
+    .calendar-glass-panel :is(.grid-cols-7 > .py-1, [data-day-button]:not(.bg-accent), .month-event-chip:not([style*='background-color'])) {
+    color: var(--metal-nav-ink);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.8px rgb(255 255 255 / 83%);
+  }
+
+  /* 溝の暗部と手前側の稜線は背景で描き、日またぎの予定帯をその上に残す。 */
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell .month-cell {
+    border-color: transparent;
+    background-image:
+      linear-gradient(to left, var(--carved-metal-cut) 0 1px, var(--carved-metal-light) 1px 2px, transparent 2px),
+      linear-gradient(to top, var(--carved-metal-cut) 0 1px, var(--carved-metal-light) 1px 2px, transparent 2px);
+    background-origin: border-box;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell .calendar-glass-panel .grid-cols-7 > .py-1,
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell
+    .calendar-glass-panel [data-day-button]:not(.bg-accent) {
+    color: var(--carved-metal-ink);
+    font-weight: 600;
+    text-shadow: 0 0 1.5px #fff, 0 1px var(--carved-metal-light);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell
+    :is(.calendar-date-button, .calendar-today-button, .shift-control, .calendar-view-highlight) {
+    --calendar-bevel: var(--carved-metal-button-edge);
+    --bevel-reflection-strength: 1;
+    --bevel-button-face: var(--carved-metal-face) center / 100% 100% no-repeat var(--carved-metal-base);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell
+    :is(.calendar-date-button, .calendar-today-button, .shift-control:not(.shift-control-delete)) {
+    color: var(--carved-metal-ink);
+    text-shadow: 0 1px var(--carved-metal-light);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell .shift-control > svg {
+    filter: drop-shadow(0 1px 0 var(--carved-metal-light));
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell
+    :is(.calendar-view-option[aria-checked='true'], .shift-control-delete) {
+    color: var(--carved-metal-ink);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell .shift-control-delete {
+    color: #852829;
+  }
+
+  /* 予定の色を透かしながら、右下の反射と縁の段差を加える。 */
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell
+    .calendar-label:not([data-joined-before], [data-joined-after]) {
+    background-image: linear-gradient(165deg, rgb(255 255 255 / 22%), transparent 34% 69%, rgb(255 240 191 / 28%)),
+      linear-gradient(to bottom, transparent 62%, rgb(20 15 10 / 13%));
+    background-position: center;
+    background-size: 100% 100%;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 36%), inset 0 -1px 0 rgb(26 20 13 / 32%);
+    text-shadow: 0 0.55px rgb(0 0 0 / 20%);
+  }
+}
+
+/* ヘッダー・年月・下ナビは、別々に成形した金属板の反射を焼き込んだもの。 */
+@media (forced-colors: none) {
+  html:root[data-glass][data-theme='gold'] {
+    --metal-nav-header: url('./assets/metal-nav-gold-header.webp');
+    --metal-nav-date: url('./assets/metal-nav-gold-date.webp');
+    --metal-nav-tabs: url('./assets/metal-nav-gold-tabs.webp');
+    --metal-nav-ink: #1c140b;
+    --metal-nav-active: #f2dab4;
+  }
+
+  html:root[data-glass][data-theme='silver'] {
+    --metal-nav-header: url('./assets/metal-nav-silver-header.webp');
+    --metal-nav-date: url('./assets/metal-nav-silver-date.webp');
+    --metal-nav-tabs: url('./assets/metal-nav-silver-tabs.webp');
+    --metal-nav-ink: #1c252c;
+    --metal-nav-active: #eef3f6;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']):not([data-background='custom'][data-background-screen='photo']) .app-shell
+    :is(.screen-header, .calendar-date-nav, .calendar-view-switcher, .app-bottom-tabs),
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])[data-background='custom'][data-background-screen='photo'] .app-shell
+    :is(.screen-header, .calendar-date-nav, .calendar-view-switcher, .app-bottom-tabs) {
+    --color-chrome-ink: var(--metal-nav-ink);
+    --color-ink-primary: var(--metal-nav-ink);
+    --color-ink-secondary: var(--metal-nav-ink);
+    color: var(--metal-nav-ink);
+    background: var(--metal-nav-image) center / 100% 100% no-repeat var(--carved-metal-base);
+    border-color: var(--carved-metal-rim);
+    text-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 2px 4px color-mix(in srgb, var(--carved-metal-shadow) 27%, transparent);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']):not([data-background='custom'][data-background-screen='photo']) .app-shell
+    :is(.screen-header, .calendar-date-nav, .calendar-view-switcher, .app-bottom-tabs),
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])[data-background='custom'][data-background-screen='photo'] .app-shell
+    :is(.screen-header, .calendar-date-nav, .calendar-view-switcher, .app-bottom-tabs)::after {
+    content: none;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell .screen-header {
+    --metal-nav-image: var(--metal-nav-header);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell
+    :is(.calendar-date-nav, .calendar-view-switcher) {
+    --metal-nav-image: var(--metal-nav-date);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell .app-bottom-tabs {
+    --metal-nav-image: var(--metal-nav-tabs);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -4px 12px color-mix(in srgb, var(--carved-metal-shadow) 23%, transparent);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell
+    :is(.screen-header h1, .screen-actions .text-accent, .calendar-date-nav h2, .calendar-pay,
+        .calendar-view-option, .app-bottom-tabs a, .app-bottom-tabs a[aria-current='page'] .app-tab-icon) {
+    color: var(--metal-nav-ink);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell .screen-actions .text-accent {
+    background-image: none;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver']) .app-shell .app-tab-highlight::before {
+    background: color-mix(in srgb, var(--metal-nav-active) 91%, transparent);
+    border: 1px solid var(--carved-metal-rim);
+    box-shadow: inset 0 1px var(--carved-metal-light), inset 0 -1px var(--carved-metal-cut);
+  }
+}
+
+
+/* 金銀ラベル。Blenderの二重縁と天面を9分割し、文字は予定名として描く。 */
+@media (forced-colors: none) {
+  html:root[data-glass][data-theme='gold'] {
+    --metal-label-skin: url('./assets/metal-raised-label-gold.webp');
+    --metal-label-top: #2d160b;
+    --metal-label-letter-edge: #815220;
+    --metal-label-letter-light: #fff1c8;
+  }
+
+  html:root[data-glass][data-theme='silver'] {
+    --metal-label-skin: url('./assets/metal-raised-label-silver.webp');
+    --metal-label-top: #182835;
+    --metal-label-letter-edge: #526575;
+    --metal-label-letter-light: #f3faff;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])
+    .app-shell .calendar-label:not([data-joined-before], [data-joined-after]) {
+    --metal-label-ink: var(--metal-label-top);
+    --metal-label-top-edge: 2.5px;
+    --metal-label-side-edge: 4px;
+    --metal-label-bottom-edge: 3.5px;
+    position: relative;
+    isolation: isolate;
+    border-radius: 6px;
+    color: var(--metal-label-ink);
+    background-image: none;
+    background-clip: padding-box;
+    box-shadow: none;
+    text-shadow: 0 0.55px var(--metal-label-letter-edge), 0 1.15px var(--metal-label-letter-light);
+    -webkit-text-stroke: 0;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])
+    .app-shell .calendar-label:not([data-joined-before], [data-joined-after])::before,
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])
+    .app-shell .calendar-label.bg-surface-raised.border::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    box-sizing: border-box;
+    pointer-events: none;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    mask: none;
+    opacity: 1;
+    border: solid transparent;
+    border-width: var(--metal-label-top-edge) var(--metal-label-side-edge) var(--metal-label-bottom-edge);
+    border-image: var(--metal-label-skin) 40 52 52 fill /
+      var(--metal-label-top-edge) var(--metal-label-side-edge) var(--metal-label-bottom-edge) stretch;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])
+    .app-shell .calendar-label.month-event-chip:not([data-joined-before], [data-joined-after]) {
+    --metal-label-top-edge: 1.5px;
+    --metal-label-side-edge: 2.2px;
+    --metal-label-bottom-edge: 2px;
+    border-radius: 3px;
+    font-weight: 650;
+    text-shadow: 0 0.4px var(--metal-label-letter-edge), 0 0.85px var(--metal-label-letter-light);
+  }
+
+  /* 単独予定は端の色で分類できるようにし、つながる予定の帯は従来の色と連続形状を使う。 */
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])
+    .app-shell .calendar-label:not([data-joined-before], [data-joined-after])[data-metal-label-color] {
+    --metal-label-inline-start: 7px;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])
+    .app-shell .calendar-label.month-event-chip:not([data-joined-before], [data-joined-after])[data-metal-label-color] {
+    --metal-label-inline-start: 4px;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])
+    .app-shell .calendar-label:not([data-joined-before], [data-joined-after])[data-metal-label-color]::after {
+    content: '';
+    position: absolute;
+    inset-block: 2px 2.5px;
+    inset-inline-start: 1px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--calendar-label-source-color);
+    pointer-events: none;
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])
+    .app-shell .calendar-label:not([data-joined-before], [data-joined-after]) .text-ink-secondary {
+    color: var(--metal-label-ink);
+  }
+
+  html:root[data-glass]:is([data-theme='gold'], [data-theme='silver'])[data-background='custom'][data-background-screen='photo']
+    .app-shell .calendar-label.month-event-chip:not([data-joined-before], [data-joined-after]) {
+    color: var(--metal-label-ink);
+    -webkit-text-stroke: 0;
+  }
+}

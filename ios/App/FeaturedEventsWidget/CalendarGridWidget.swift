@@ -101,7 +101,7 @@ struct CalendarGridWidgetEntryView: View {
                 for column in week.indices {
                     for (lane, event) in shown[column].enumerated() {
                         let top = 1 + dateHeight + CGFloat(lane) * pitch
-                        if event.filledLabel {
+                        if event.filledLabel && !usesMetalLabel(event, shown: shown, column: column) {
                             let rect = CGRect(x: CGFloat(column) * width + 2, y: top, width: max(0, width - 4), height: pitch)
                             context.fill(Path(roundedRect: rect, cornerRadius: 2), with: .color(dayColor(event)))
                         }
@@ -147,18 +147,27 @@ struct CalendarGridWidgetEntryView: View {
                     let range = CalendarGridData.displayRange(event)
                     let before = column > 0 && shown[column - 1].contains { $0.id == event.id }
                     let after = column + 1 < shown.count && shown[column + 1].contains { $0.id == event.id }
+                    let metalLabel = usesMetalLabel(event, shown: shown, column: column)
                     let title = (range.startDate < day.key && !before ? "←" : "") + event.title + (day.key < range.endDate && !after ? "→" : "")
                     HStack(spacing: 2) {
-                        if !event.filledLabel { Rectangle().fill(dayColor(event)).frame(width: 2) }
+                        if metalLabel || !event.filledLabel { Rectangle().fill(dayColor(event)).frame(width: 2) }
                         Text(title)
-                            .font(.system(size: isLarge ? 11 : 10, weight: .medium))
+                            .font(.system(size: isLarge ? 11 : 10, weight: metalLabel ? .semibold : .medium))
                             .lineLimit(1)
-                            .foregroundColor(event.filledLabel ? labelInk(event) : colors.primary)
+                            .foregroundColor(metalLabel ? colors.metalLabelInk : (event.filledLabel ? labelInk(event) : colors.primary))
+                            .shadow(color: metalLabel ? .white.opacity(0.55) : .clear, radius: 0, y: 0.75)
                             .widgetUpdate(title, reduceMotion: reduceMotion)
                     }
                     .frame(height: pitch)
                     .padding(.leading, 3)
                     .padding(.trailing, 1)
+                    .frame(maxWidth: metalLabel ? .infinity : nil, alignment: .leading)
+                    .background {
+                        if metalLabel, let asset = colors.metalLabelAsset {
+                            Image(asset).resizable()
+                                .accessibilityHidden(true)
+                        }
+                    }
                 }
         }
         .padding(.horizontal, 2)
@@ -166,6 +175,14 @@ struct CalendarGridWidgetEntryView: View {
         .frame(maxWidth: .infinity)
         .frame(height: height, alignment: .topLeading)
         .widgetUpdate(day.isToday, reduceMotion: reduceMotion)
+    }
+
+    private func usesMetalLabel(_ event: CalendarOverviewEvent, shown: [[CalendarOverviewEvent]], column: Int) -> Bool {
+        guard colors.metalLabelAsset != nil else { return false }
+        guard !event.id.isEmpty else { return true }
+        let before = column > 0 && shown[column - 1].contains { $0.id == event.id }
+        let after = column + 1 < shown.count && shown[column + 1].contains { $0.id == event.id }
+        return !before && !after
     }
 
     private func labelInk(_ event: CalendarOverviewEvent) -> Color {

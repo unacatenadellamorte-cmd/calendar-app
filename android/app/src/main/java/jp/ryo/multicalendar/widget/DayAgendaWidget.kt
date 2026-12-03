@@ -134,10 +134,12 @@ internal fun DayAgendaContent() {
                             val eventColor = widgetEventColor(event.colorHex, appearance.primaryTextColor)
                             Text(
                                 text = event.title.ifBlank { event.calendarName },
-                                modifier = if (event.filledLabel) GlanceModifier.fillMaxWidth()
-                                    .background(eventColor).cornerRadius(2.dp).padding(horizontal = 1.dp) else GlanceModifier,
+                                modifier = if (event.filledLabel || appearance.metal != WidgetMetal.NONE) GlanceModifier.fillMaxWidth()
+                                    .widgetAgendaLabel(eventColor, event.filledLabel, appearance).cornerRadius(2.dp)
+                                    .padding(horizontal = if (appearance.metal != WidgetMetal.NONE) 5.dp else 1.dp)
+                                else GlanceModifier,
                                 style = TextStyle(fontSize = scaledSp(18f, appearance), color = ColorProvider(
-                                    if (event.filledLabel) widgetFilledLabelTextColor(eventColor) else appearance.primaryTextColor,
+                                    widgetMetalLabelInk(appearance.metal) ?: if (event.filledLabel) widgetFilledLabelTextColor(eventColor) else appearance.primaryTextColor,
                                 )),
                                 maxLines = 1,
                             )
@@ -162,7 +164,7 @@ private fun CompactDayAgenda(event: CalendarOverviewEvent?, selectedDay: WidgetD
             }
             Text(text = if (selectedDay.year != today.year) "${selectedDay.year}/${selectedDay.month}/${selectedDay.day}" else "${selectedDay.month}/${selectedDay.day}", style = TextStyle(fontSize = scaledSp(11f, appearance), color = ColorProvider(appearance.primaryTextColor)), modifier = GlanceModifier.fillMaxWidth().widgetClickable(actionStartActivity(dayWidgetIntent(context, selectedDay)), appearance), maxLines = 1)
         }
-        if (event != null && !event.filledLabel) {
+        if (event != null && (!event.filledLabel || appearance.metal != WidgetMetal.NONE)) {
             Spacer(modifier = GlanceModifier.width(2.dp).height(24.dp).background(widgetEventColor(event.colorHex, appearance.accentColor)))
             Spacer(modifier = GlanceModifier.width(2.dp))
         }
@@ -170,10 +172,13 @@ private fun CompactDayAgenda(event: CalendarOverviewEvent?, selectedDay: WidgetD
             val eventColor = widgetEventColor(event?.colorHex.orEmpty(), appearance.primaryTextColor)
             Text(
                 text = event?.title?.ifBlank { event.calendarName } ?: "—",
-                modifier = if (event?.filledLabel == true) GlanceModifier.fillMaxWidth()
-                    .background(eventColor).cornerRadius(2.dp).padding(horizontal = 1.dp) else GlanceModifier,
+                modifier = if (event != null && (event.filledLabel || appearance.metal != WidgetMetal.NONE)) GlanceModifier.fillMaxWidth()
+                    .widgetAgendaLabel(eventColor, event.filledLabel, appearance).cornerRadius(2.dp)
+                    .padding(horizontal = if (appearance.metal != WidgetMetal.NONE) 3.dp else 1.dp)
+                else GlanceModifier,
                 style = TextStyle(fontSize = scaledSp(13f, appearance), color = ColorProvider(
-                    if (event?.filledLabel == true) widgetFilledLabelTextColor(eventColor) else appearance.primaryTextColor,
+                    if (event == null) appearance.primaryTextColor else widgetMetalLabelInk(appearance.metal)
+                        ?: if (event.filledLabel) widgetFilledLabelTextColor(eventColor) else appearance.primaryTextColor,
                 )),
                 maxLines = 1,
             )

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F6A8210BC1D8340257E3A900 /* WidgetMetalAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F6A8210BC1D8340257E3A901 /* WidgetMetalAssets.xcassets */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		43A9E1E3407FB1F7E3B5226D /* FeaturedWidgetData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7017D08F6FFAA150F5478386 /* FeaturedWidgetData.swift */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
@@ -56,6 +57,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		F6A8210BC1D8340257E3A901 /* WidgetMetalAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = WidgetMetalAssets.xcassets; sourceTree = "<group>"; };
 		266494E3AD5615AAB0383091 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		4FFCE485DD486550CD0849B0 /* FeaturedEventsWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FeaturedEventsWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -110,6 +112,7 @@
 			children = (
 				7017D08F6FFAA150F5478386 /* FeaturedWidgetData.swift */,
 				75F35924E8375FAAD126766C /* FeaturedEventsWidget.swift */,
+				F6A8210BC1D8340257E3A901 /* WidgetMetalAssets.xcassets */,
 				5117DB22B3EDE4B0799EFE18 /* FeaturedEventsWidgetBundle.swift */,
 				266494E3AD5615AAB0383091 /* Info.plist */,
 				76F8C47C3711C6D30364760D /* FeaturedEventsWidget.entitlements */,
@@ -295,6 +298,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3F9C9BC3651044928A71E9DB /* PrivacyInfo.xcprivacy in Resources */,
+				F6A8210BC1D8340257E3A900 /* WidgetMetalAssets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

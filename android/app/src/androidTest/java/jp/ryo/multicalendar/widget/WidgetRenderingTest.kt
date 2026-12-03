@@ -110,6 +110,8 @@ class WidgetRenderingTest {
             listOf("ocean", "#f5fbff", "#193344", "#476577", "#086d9e", "#d8effa"),
             listOf("lavender", "#fbf8ff", "#302641", "#665577", "#7042a8", "#ebe0fa"),
             listOf("glass", "#eef6fb", "#14283a", "#3e576b", "#0a6fa5", "#d2eaf7"),
+            listOf("gold", "#f5eddc", "#2a1d0c", "#5e4a2a", "#8a6110", "#f1e2bd"),
+            listOf("silver", "#eceef1", "#16191e", "#474d57", "#3f4754", "#dfe3e9"),
         )
         try {
             val event = JSONObject().put("id", "glass-sample").put("title", "朝シフト")
@@ -147,7 +149,12 @@ class WidgetRenderingTest {
                         findText(view, "朝シフト")
                     }
                     saveBitmap(view, "widget-glass-${theme[0]}-$kind.png", 380, height)
-                    assertEquals(android.graphics.Color.parseColor(theme[2]), findTextColor(view, "朝シフト"))
+                    val expectedInk = when (theme[0]) {
+                        "gold" -> android.graphics.Color.parseColor("#2D160B")
+                        "silver" -> android.graphics.Color.parseColor("#182835")
+                        else -> android.graphics.Color.parseColor(theme[2])
+                    }
+                    assertEquals(expectedInk, findTextColor(view, "朝シフト"))
                 }
             }
         } finally {

@@ -51,6 +51,35 @@ struct WidgetThemeColors {
     }
 }
 
+extension WidgetThemeColors {
+    var metalLabelAsset: String? {
+        switch metal {
+        case .gold: return "WidgetMetalLabelGold"
+        case .silver: return "WidgetMetalLabelSilver"
+        case .none: return nil
+        }
+    }
+
+    var metalLabelInk: Color {
+        switch metal {
+        case .gold: return Color(red: 45 / 255.0, green: 22 / 255.0, blue: 11 / 255.0)
+        case .silver: return Color(red: 24 / 255.0, green: 40 / 255.0, blue: 53 / 255.0)
+        case .none: return primary
+        }
+    }
+
+    @ViewBuilder
+    func labelFace(fallback: Color) -> some View {
+        if let metalLabelAsset {
+            Image(metalLabelAsset)
+                .resizable(capInsets: EdgeInsets(top: 20, leading: 28, bottom: 27, trailing: 28), resizingMode: .stretch)
+                .accessibilityHidden(true)
+        } else {
+            RoundedRectangle(cornerRadius: 10, style: .continuous).fill(fallback)
+        }
+    }
+}
+
 /**
  * 壁紙のぼかし・屈折に依存せず(WidgetKitは壁紙を取得・加工できない)、薄い色面・散乱光・斜めの反射・
  * 屈折の強さに連動する厚い縁と色分散でガラス感を出す。描画は更新時の一度だけで常時アニメーションなし。
@@ -310,7 +339,8 @@ struct FeaturedEventsWidgetEntryView: View {
                     .padding(.trailing, 8)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(colors.today.opacity(0.65), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .foregroundColor(colors.metalLabelInk)
+                    .background { colors.labelFace(fallback: colors.today.opacity(0.65)) }
                     .widgetUpdate(event, reduceMotion: reduceMotion)
                 }
             }

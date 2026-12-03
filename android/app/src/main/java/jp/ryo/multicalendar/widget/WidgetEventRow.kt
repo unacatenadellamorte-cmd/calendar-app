@@ -1,6 +1,7 @@
 package jp.ryo.multicalendar.widget
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
@@ -47,7 +48,11 @@ internal fun WidgetEventRow(
     val density = minOf(context.resources.displayMetrics.density, 2f, 512f / width)
     val capacity = monthEventLineCapacity(cellHeight, fontScale).coerceAtMost(4)
     val rows = remember(days, overview, capacity) { widgetRowEvents(days, overview.events, capacity) }
-    val image = remember(rows, width, cellHeight, fontScale, density, appearance) {
+    val metalResource = widgetMetalLabelResource(appearance.metal)
+    val metalSkin = remember(context, metalResource) {
+        metalResource?.let { BitmapFactory.decodeResource(context.resources, it) }
+    }
+    val image = remember(rows, width, cellHeight, fontScale, density, appearance, metalSkin) {
         val bitmap = Bitmap.createBitmap((width * density).roundToInt().coerceAtLeast(1),
             (cellHeight * density).roundToInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap).apply { scale(density, density) }
@@ -55,13 +60,32 @@ internal fun WidgetEventRow(
         val cellWidth = width / 7f
         val labelHeight = WIDGET_EVENT_LINE_DP * fontScale
         val top = 1f + WIDGET_DATE_ROW_DP * fontScale
+        fun usesMetalLabel(column: Int, event: CalendarOverviewEvent): Boolean =
+            metalSkin != null && (event.id.isBlank() ||
+                (rows.getOrNull(column - 1).orEmpty().none { it.id == event.id } &&
+                    rows.getOrNull(column + 1).orEmpty().none { it.id == event.id }))
+
+        if (metalSkin != null) {
+            val texturePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            rows.forEachIndexed { column, labels ->
+                labels.forEachIndexed { lane, event ->
+                    if (usesMetalLabel(column, event)) {
+                        val x = column * cellWidth + 2f
+                        val y = top + lane * labelHeight
+                        canvas.drawBitmap(metalSkin, null, RectF(x, y, (column + 1) * cellWidth - 2f, y + labelHeight), texturePaint)
+                        paint.color = widgetEventColor(event.colorHex, appearance.accentColor).toArgb()
+                        canvas.drawRoundRect(x + 1f, y + 2f, x + 2.5f, y + labelHeight - 2f, 0.7f, 0.7f, paint)
+                    }
+                }
+            }
+        }
         // 同じ色でも別の予定は合流させない。重複IDも列内の位置で照合する。
         rows.flatten().distinctBy { it.id }.forEach { event ->
             val path = Path()
             if (event.filledLabel) {
                 rows.forEachIndexed { column, labels ->
                     labels.forEachIndexed { lane, label ->
-                        if (label.id == event.id) {
+                        if (label.id == event.id && !usesMetalLabel(column, label)) {
                             val body = Path().apply { addRoundRect(RectF(column * cellWidth + 2f,
                                 top + lane * labelHeight, (column + 1) * cellWidth - 2f,
                                 top + (lane + 1) * labelHeight), 2f, 2f, Path.Direction.CW) }
@@ -73,7 +97,7 @@ internal fun WidgetEventRow(
                 // 予定色は細いマーカーに残し、件名はテーマの本文色で読みやすくする。
                 rows.forEachIndexed { column, labels ->
                     labels.forEachIndexed { lane, label ->
-                        if (label.id == event.id) {
+                        if (label.id == event.id && !usesMetalLabel(column, label)) {
                             val x = column * cellWidth + 2.8f
                             val y = top + lane * labelHeight
                             path.moveTo(x, y + 2f)

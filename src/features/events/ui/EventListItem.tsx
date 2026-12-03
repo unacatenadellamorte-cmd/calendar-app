@@ -1,4 +1,5 @@
 import { t, useLanguage } from '@/i18n';
+import type { CSSProperties } from 'react';
 import type { EventItem } from '@/data/events';
 import type { Calendar } from '@/data/calendars';
 import { eventLabelColor, labelTextColor } from '@/lib/event-label';
@@ -59,14 +60,17 @@ export function EventListItem({
           <span className="block text-meta text-ink-secondary tabular">{when}</span>
           <span
             className={`flex items-center gap-1 truncate rounded-sm text-body text-ink-primary ${filled ? 'calendar-label' : ''}`}
+            data-metal-label-color={filled || undefined}
             style={
               filled
                 ? {
                     backgroundColor: color,
-                    color: labelTextColor(color),
-                    paddingInline: 6,
+                    color: `var(--metal-label-ink, ${labelTextColor(color)})`,
+                    '--calendar-label-source-color': color,
+                    paddingInlineEnd: 6,
+                    paddingInlineStart: 'var(--metal-label-inline-start, 6px)',
                     paddingBlock: 2,
-                  }
+                  } as CSSProperties
                 : undefined
             }
           >
