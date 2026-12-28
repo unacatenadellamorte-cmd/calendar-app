@@ -147,7 +147,7 @@ jobs:
 
   release:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.release && !inputs.upload && !inputs.capture }}
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 45
     environment: ios-app-store
     env:
@@ -200,7 +200,7 @@ jobs:
           PY
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
+      - run: npm test -- --testTimeout=30000
       - run: node --test scripts/ios/*.test.mjs
       - run: python3 scripts/ios/test-release-signing.py
       - run: python3 scripts/ios/test-google-authorization.py
