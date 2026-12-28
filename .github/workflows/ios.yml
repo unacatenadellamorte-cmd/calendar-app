@@ -147,7 +147,7 @@ jobs:
 
   release:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.release && !inputs.upload && !inputs.capture }}
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 45
     environment: ios-app-store
     env:
