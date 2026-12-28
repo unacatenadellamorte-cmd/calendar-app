@@ -184,8 +184,9 @@ struct WidgetGlassOptics: Equatable {
     let grain: Double
 
     init(transparency: Double, refraction rawRefraction: Double) {
-        let r = rawRefraction.isFinite ? min(max(rawRefraction, 0), 1) : WidgetAppearanceData.defaultGlassRefraction
+        let strength = rawRefraction.isFinite ? min(max(rawRefraction, 0), 1) : WidgetAppearanceData.defaultGlassRefraction
         let frost = 1 - (transparency.isFinite ? min(max(transparency, 0), 1) : WidgetAppearanceData.defaultGlassTransparency)
+        let r = strength * (0.6 + 0.4 * strength)
         refraction = r
         rimWidth = 1 + 0.5 * r
         rim = 0.55 + 0.35 * r

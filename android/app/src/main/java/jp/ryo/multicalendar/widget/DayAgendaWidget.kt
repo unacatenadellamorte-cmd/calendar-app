@@ -22,6 +22,7 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
+import androidx.glance.layout.wrapContentHeight
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
@@ -100,11 +101,13 @@ internal fun DayAgendaContent() {
     val railAppearance = appearance.copy(appFontScale = appearance.appFontScale *
         ((size.height.value - 12f) / ((if (compact) 108f else 154f) * scale)).coerceAtMost(1f))
     val railWidth = (size.width.value * 0.25f).coerceIn(56f, 100f)
-    Row(modifier = GlanceModifier.fillMaxSize().widgetGlassBackground(appearance).padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)) {
+    Row(modifier = GlanceModifier.fillMaxSize().widgetGlassBackground(appearance)
+            .widgetClickable(actionStartActivity(dayWidgetIntent(context, selectedDay)), appearance)
+            .padding(start = 14.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)) {
         Column(modifier = GlanceModifier.width(railWidth.dp).fillMaxHeight().widgetClickable(actionStartActivity(dayWidgetIntent(context, selectedDay)), appearance), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(modifier = GlanceModifier.fillMaxWidth()) {
-                Text(text = "‹", style = TextStyle(fontSize = scaledSp(13f, railAppearance), fontWeight = FontWeight.Bold, color = ColorProvider(appearance.accentColor), textAlign = TextAlign.Center), modifier = GlanceModifier.defaultWeight().widgetControlBackground(appearance).widgetClickable(actionRunCallback<DayPreviousAction>(), appearance))
-                Text(text = "›", style = TextStyle(fontSize = scaledSp(13f, railAppearance), fontWeight = FontWeight.Bold, color = ColorProvider(appearance.accentColor), textAlign = TextAlign.Center), modifier = GlanceModifier.defaultWeight().widgetControlBackground(appearance).widgetClickable(actionRunCallback<DayNextAction>(), appearance))
+                WidgetControl("‹", GlanceModifier.defaultWeight().height((if (compact) 20 else 30).dp), appearance, actionRunCallback<DayPreviousAction>(), 16f, railAppearance)
+                WidgetControl("›", GlanceModifier.defaultWeight().height((if (compact) 20 else 30).dp), appearance, actionRunCallback<DayNextAction>(), 16f, railAppearance)
             }
             Text(
                 text = widgetWeekdayLabel(selectedDay, overview.language) + if (overview.language == "ja") "曜日" else "",
@@ -125,7 +128,8 @@ internal fun DayAgendaContent() {
         if (events.isEmpty()) {
             Text(text = if (overview.language == "ja") "予定はありません" else "—", style = TextStyle(fontSize = scaledSp(14f, appearance), color = ColorProvider(appearance.secondaryTextColor)), modifier = GlanceModifier.defaultWeight().widgetClickable(actionStartActivity(dayWidgetIntent(context, selectedDay)), appearance))
         } else {
-            LazyColumn(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
+            // 一覧の下の余白は親のタップ先へ渡す。長い一覧は従来どおりスクロールできる。
+            LazyColumn(modifier = GlanceModifier.defaultWeight().wrapContentHeight()) {
                 items(events) { event ->
                     Row(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 6.dp).widgetClickable(actionStartActivity(if (event.id.isBlank()) dayWidgetIntent(context, event.startDate) else widgetDeepLinkIntent(context, "event", event.id)), appearance)) {
                         Spacer(modifier = GlanceModifier.width(4.dp).height((42f * scale).dp).background(widgetEventColor(event.colorHex, appearance.accentColor)))
@@ -135,7 +139,7 @@ internal fun DayAgendaContent() {
                             Text(
                                 text = event.title.ifBlank { event.calendarName },
                                 modifier = if (event.filledLabel || appearance.metal != WidgetMetal.NONE) GlanceModifier.fillMaxWidth()
-                                    .widgetAgendaLabel(eventColor, event.filledLabel, appearance).cornerRadius(2.dp)
+                                    .widgetAgendaLabel(eventColor, event.filledLabel, appearance).cornerRadius(5.dp)
                                     .padding(horizontal = if (appearance.metal != WidgetMetal.NONE) 5.dp else 1.dp)
                                 else GlanceModifier,
                                 style = TextStyle(fontSize = scaledSp(18f, appearance), color = ColorProvider(
@@ -156,11 +160,13 @@ internal fun DayAgendaContent() {
 @Composable
 private fun CompactDayAgenda(event: CalendarOverviewEvent?, selectedDay: WidgetDay, appearance: WidgetAppearance, language: String, today: WidgetDay) {
     val context = LocalContext.current
-    Row(modifier = GlanceModifier.fillMaxSize().widgetGlassBackground(appearance).padding(start = 6.dp, end = 3.dp, top = 3.dp, bottom = 3.dp)) {
+    Row(modifier = GlanceModifier.fillMaxSize().widgetGlassBackground(appearance)
+            .widgetClickable(actionStartActivity(dayWidgetIntent(context, selectedDay)), appearance)
+            .padding(start = 6.dp, end = 3.dp, top = 3.dp, bottom = 3.dp)) {
         Column(modifier = GlanceModifier.width(58.dp)) {
             Row {
-                Text(text = "‹", style = TextStyle(fontSize = scaledSp(11f, appearance), color = ColorProvider(appearance.accentColor)), modifier = GlanceModifier.defaultWeight().widgetControlBackground(appearance).widgetClickable(actionRunCallback<DayPreviousAction>(), appearance))
-                Text(text = "›", style = TextStyle(fontSize = scaledSp(11f, appearance), color = ColorProvider(appearance.accentColor)), modifier = GlanceModifier.defaultWeight().widgetControlBackground(appearance).widgetClickable(actionRunCallback<DayNextAction>(), appearance))
+                WidgetControl("‹", GlanceModifier.defaultWeight().height(15.dp), appearance, actionRunCallback<DayPreviousAction>(), 11f)
+                WidgetControl("›", GlanceModifier.defaultWeight().height(15.dp), appearance, actionRunCallback<DayNextAction>(), 11f)
             }
             Text(text = if (selectedDay.year != today.year) "${selectedDay.year}/${selectedDay.month}/${selectedDay.day}" else "${selectedDay.month}/${selectedDay.day}", style = TextStyle(fontSize = scaledSp(11f, appearance), color = ColorProvider(appearance.primaryTextColor)), modifier = GlanceModifier.fillMaxWidth().widgetClickable(actionStartActivity(dayWidgetIntent(context, selectedDay)), appearance), maxLines = 1)
         }
@@ -168,12 +174,12 @@ private fun CompactDayAgenda(event: CalendarOverviewEvent?, selectedDay: WidgetD
             Spacer(modifier = GlanceModifier.width(2.dp).height(24.dp).background(widgetEventColor(event.colorHex, appearance.accentColor)))
             Spacer(modifier = GlanceModifier.width(2.dp))
         }
-        Column(modifier = GlanceModifier.defaultWeight().widgetClickable(actionStartActivity(if (event?.id.isNullOrBlank()) dayWidgetIntent(context, selectedDay) else widgetDeepLinkIntent(context, "event", event!!.id)), appearance)) {
+        Column(modifier = GlanceModifier.defaultWeight().widgetClickable(actionStartActivity(if (event?.id.isNullOrBlank()) dayWidgetIntent(context, selectedDay) else widgetDeepLinkIntent(context, "event", event.id)), appearance)) {
             val eventColor = widgetEventColor(event?.colorHex.orEmpty(), appearance.primaryTextColor)
             Text(
                 text = event?.title?.ifBlank { event.calendarName } ?: "—",
                 modifier = if (event != null && (event.filledLabel || appearance.metal != WidgetMetal.NONE)) GlanceModifier.fillMaxWidth()
-                    .widgetAgendaLabel(eventColor, event.filledLabel, appearance).cornerRadius(2.dp)
+                    .widgetAgendaLabel(eventColor, event.filledLabel, appearance).cornerRadius(5.dp)
                     .padding(horizontal = if (appearance.metal != WidgetMetal.NONE) 3.dp else 1.dp)
                 else GlanceModifier,
                 style = TextStyle(fontSize = scaledSp(13f, appearance), color = ColorProvider(

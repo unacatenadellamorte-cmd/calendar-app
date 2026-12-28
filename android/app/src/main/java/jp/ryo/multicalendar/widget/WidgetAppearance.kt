@@ -68,11 +68,24 @@ internal fun readWidgetAppearance(context: Context): WidgetAppearance {
         val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val dark = savedTheme == "dark" || (savedTheme == "system" && systemDark)
         val defaults = if (dark) WidgetAppearance(
-            backgroundColor = Color(0xFF0F1B31), surfaceColor = Color(0xFF152643),
-            primaryTextColor = Color(0xFFE9F0FA), secondaryTextColor = Color(0xFFA3B4CC),
-            mutedTextColor = Color(0xFF6A7C96), accentColor = Color(0xFF5CC4E6),
-            todayColor = Color(0xFF123350), todayTextColor = Color(0xFF5CC4E6),
-        ) else WidgetAppearance()
+            backgroundColor = Color(0xFF101725),
+            surfaceColor = Color(0xFF121E31),
+            primaryTextColor = Color(0xFFF0F4FF),
+            secondaryTextColor = Color(0xFFBCCDE1),
+            mutedTextColor = Color(0xFFBCCDE1),
+            accentColor = Color(0xFF99C9FF),
+            todayColor = Color(0xFF233954),
+            todayTextColor = Color(0xFF99C9FF),
+        ) else WidgetAppearance(
+            backgroundColor = Color(0xFFF8F6F0),
+            surfaceColor = Color(0xFFFFFDF7),
+            primaryTextColor = Color(0xFF202D3A),
+            secondaryTextColor = Color(0xFF435869),
+            mutedTextColor = Color(0xFF435869),
+            accentColor = Color(0xFF305B72),
+            todayColor = Color(0xFFE1EBEF),
+            todayTextColor = Color(0xFF305B72),
+        )
         WidgetAppearance(
             backgroundColor = if (savedTheme == "system") defaults.backgroundColor else json.safeColor("backgroundColor", defaults.backgroundColor),
             surfaceColor = if (savedTheme == "system") defaults.surfaceColor else json.safeColor("surfaceColor", defaults.surfaceColor),

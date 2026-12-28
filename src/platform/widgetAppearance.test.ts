@@ -9,36 +9,22 @@ describe('buildWidgetAppearance', () => {
   });
 
   it.each([
-    ['sakura', '#fff8fa', '#a52c62'],
-    ['leaf', '#f7fcf6', '#326c36'],
-    ['ocean', '#f5fbff', '#086d9e'],
-    ['lavender', '#fbf8ff', '#7042a8'],
-    ['glass', '#eef6fb', '#0a6fa5'],
-    ['gold', '#f5eddc', '#8a6110'],
-    ['silver', '#eceef1', '#3f4754'],
-  ] as const)('%s paletteをそのまま共有する', (theme, backgroundColor, accentColor) => {
-    expect(buildWidgetAppearance(theme)).toMatchObject({ theme, backgroundColor, accentColor });
+    ['light', '#f8f6f0', '#202d3a', '#305b72'],
+    ['dark', '#101725', '#f0f4ff', '#99c9ff'],
+    ['sakura', '#fff1ed', '#482432', '#a43459'],
+    ['leaf', '#e7f2e2', '#142f27', '#116448'],
+    ['ocean', '#063047', '#e5fcff', '#62ebdd'],
+    ['lavender', '#ede6ff', '#36234e', '#643aa1'],
+    ['glass', '#def6fe', '#0c3646', '#006579'],
+    ['gold', '#201b19', '#fff3d9', '#f2cb7c'],
+    ['silver', '#e3e6eb', '#1b2330', '#394b65'],
+  ] as const)('%s は壁紙用の背景・文字・操作色をまとめて渡す', (theme, backgroundColor, primaryTextColor, accentColor) => {
+    expect(buildWidgetAppearance(theme)).toMatchObject({ theme, backgroundColor, primaryTextColor, accentColor });
   });
 
-  it('lightはCSSの現在値を使い、古いCSS色を再利用しない', () => {
-    localStorage.setItem('calendar-app.theme', 'light');
-    document.documentElement.style.setProperty('--color-surface-base', '#112233');
-    document.documentElement.style.setProperty('--color-accent', '#445566');
-    expect(buildWidgetAppearance()).toMatchObject({ backgroundColor: '#112233', accentColor: '#445566' });
-  });
-
-  it('darkはdark用CSS色を使う', () => {
-    localStorage.setItem('calendar-app.theme', 'dark');
-    document.documentElement.style.setProperty('--color-surface-base', '#16181c');
-    document.documentElement.style.setProperty('--color-accent', '#6aa0ff');
-    expect(buildWidgetAppearance()).toMatchObject({ theme: 'dark', backgroundColor: '#16181c', accentColor: '#6aa0ff' });
-  });
-
-  it('systemは現在のCSS色を使い、fontサイズ3段階を倍率へ変換する', () => {
-    localStorage.setItem('calendar-app.theme', 'system');
+  it('端末追従はテーマを固定せず、文字サイズを維持する', () => {
     localStorage.setItem('calendar-app.month-event-size', 'large');
-    document.documentElement.style.setProperty('--color-surface-base', '#abcdef');
-    expect(buildWidgetAppearance()).toMatchObject({ theme: 'system', backgroundColor: '#abcdef', appFontScale: 1.2 });
+    expect(buildWidgetAppearance('system')).toMatchObject({ theme: 'system', appFontScale: 1.2 });
   });
 
   it('不正なfontサイズはsmallの安全既定値になる', () => {
@@ -46,9 +32,9 @@ describe('buildWidgetAppearance', () => {
     expect(buildWidgetAppearance().appFontScale).toBe(0.8);
   });
 
-  it('CSSがまだ読めないdarkでもアプリと同じ濃紺を共有する', () => {
+  it('夜紺は明るい文字と操作色を使う', () => {
     expect(buildWidgetAppearance('dark')).toMatchObject({
-      backgroundColor: '#0f1b31', primaryTextColor: '#e9f0fa', accentColor: '#5cc4e6',
+      backgroundColor: '#101725', primaryTextColor: '#f0f4ff', accentColor: '#99c9ff',
     });
   });
 

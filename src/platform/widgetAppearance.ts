@@ -1,6 +1,5 @@
 import { readStoredMonthEventSize, type MonthEventSize } from '@/features/settings/model/monthEventSize';
 import { readStoredTheme, type ThemePreference } from '@/features/settings/model/useTheme';
-import { themePalettes } from '@/features/settings/model/themePalettes';
 import { DEFAULT_GLASS_REFRACTION, DEFAULT_WIDGET_GLASS_TRANSPARENCY, normalizeGlassTransparency, readStoredGlassRefraction, readStoredWidgetGlassTransparency } from '@/features/settings/model/glassAppearance';
 export { WIDGET_APPEARANCE_CHANGED } from './widgetAppearanceEvents';
 
@@ -25,25 +24,28 @@ export interface WidgetAppearance {
 }
 
 const FONT_SCALE: Record<MonthEventSize, number> = { small: 0.8, medium: 1, large: 1.2 };
-const FALLBACK = { backgroundColor: '#FFFFFF', surfaceColor: '#FFFFFF', primaryTextColor: '#1A1C1E', secondaryTextColor: '#585F68', mutedTextColor: '#A0A6AD', accentColor: '#2563EB', todayColor: '#EAF1FF' };
-
-function cssColor(name: string, fallback: string): string {
-  if (typeof document === 'undefined') return fallback;
-  return getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim() || fallback;
-}
-
-function isDarkTheme(theme: ThemePreference): boolean {
-  return theme === 'dark' || (theme === 'system' && typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches === true);
-}
+// 写真が透けるホーム画面用。背景・予定面・本文・補助文字・操作色・今日の順。
+const widgetColors = {
+  light: ['#f8f6f0', '#fffdf7', '#202d3a', '#435869', '#305b72', '#e1ebef'],
+  dark: ['#101725', '#121e31', '#f0f4ff', '#bccde1', '#99c9ff', '#233954'],
+  sakura: ['#fff1ed', '#fff3f5', '#482432', '#764757', '#a43459', '#f8dce5'],
+  leaf: ['#e7f2e2', '#ebf7ef', '#142f27', '#365849', '#116448', '#d0ebdb'],
+  ocean: ['#063047', '#062e42', '#e5fcff', '#bce2ea', '#62ebdd', '#124658'],
+  lavender: ['#ede6ff', '#f6f1ff', '#36234e', '#624e78', '#643aa1', '#e7dbf8'],
+  glass: ['#def6fe', '#e8faff', '#0c3646', '#315868', '#006579', '#ccebf3'],
+  gold: ['#201b19', '#231d19', '#fff3d9', '#e2ceb0', '#f2cb7c', '#4b3822'],
+  silver: ['#e3e6eb', '#f2f4f8', '#1b2330', '#424e60', '#394b65', '#d4dde8'],
+} as const satisfies Record<Exclude<ThemePreference, 'system'>, readonly [string, string, string, string, string, string]>;
 
 export function buildWidgetAppearance(theme: ThemePreference = readStoredTheme(), monthEventSize: MonthEventSize = readStoredMonthEventSize(), widgetTransparency: number = readStoredWidgetGlassTransparency(), widgetRefraction: number = readStoredGlassRefraction()): WidgetAppearance {
-  const palette = theme in themePalettes ? themePalettes[theme as keyof typeof themePalettes].colors : null;
-  const dark = isDarkTheme(theme);
-  const backgroundColor = palette?.[0] ?? cssColor('surface-base', dark ? '#0f1b31' : FALLBACK.backgroundColor);
-  const surfaceColor = palette?.[2] ?? cssColor('surface-raised', dark ? '#152643' : FALLBACK.surfaceColor);
-  const primaryTextColor = palette?.[3] ?? cssColor('ink-primary', dark ? '#e9f0fa' : FALLBACK.primaryTextColor);
-  const secondaryTextColor = palette?.[4] ?? cssColor('ink-secondary', dark ? '#a3b4cc' : FALLBACK.secondaryTextColor);
-  const mutedTextColor = palette?.[5] ?? cssColor('ink-disabled', dark ? '#6a7c96' : FALLBACK.mutedTextColor);
-  const accentColor = palette?.[6] ?? cssColor('accent', dark ? '#5cc4e6' : FALLBACK.accentColor);
-  return { schemaVersion: 1, theme, backgroundColor, surfaceColor, primaryTextColor, secondaryTextColor, mutedTextColor, accentColor, todayColor: palette?.[7] ?? cssColor('accent-weak', dark ? '#123350' : FALLBACK.todayColor), todayTextColor: accentColor, appFontScale: FONT_SCALE[monthEventSize], widgetTransparency: normalizeGlassTransparency(widgetTransparency, DEFAULT_WIDGET_GLASS_TRANSPARENCY), widgetRefraction: normalizeGlassTransparency(widgetRefraction, DEFAULT_GLASS_REFRACTION) };
+  const systemDark = theme === 'system' && typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  const key = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;
+  const [backgroundColor, surfaceColor, primaryTextColor, secondaryTextColor, accentColor, todayColor] = widgetColors[key];
+  return {
+    schemaVersion: 1, theme, backgroundColor, surfaceColor, primaryTextColor, secondaryTextColor,
+    mutedTextColor: secondaryTextColor, accentColor, todayColor, todayTextColor: accentColor,
+    appFontScale: FONT_SCALE[monthEventSize],
+    widgetTransparency: normalizeGlassTransparency(widgetTransparency, DEFAULT_WIDGET_GLASS_TRANSPARENCY),
+    widgetRefraction: normalizeGlassTransparency(widgetRefraction, DEFAULT_GLASS_REFRACTION),
+  };
 }

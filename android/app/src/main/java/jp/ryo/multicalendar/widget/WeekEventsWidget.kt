@@ -14,6 +14,7 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
+import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -56,15 +57,20 @@ private fun WeekEventsContent() {
     val weekdayHeight = 16f * scale
     val cellHeightDp = (size.height.value - 12f - headerHeight - weekdayHeight).coerceAtLeast(1f)
 
-    Column(modifier = GlanceModifier.fillMaxSize().widgetGlassBackground(appearance).padding(start = 9.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)) {
-        Row(modifier = GlanceModifier.fillMaxWidth().height(headerHeight.dp)) {
+    Column(modifier = GlanceModifier.fillMaxSize().widgetGlassBackground(appearance)
+            .widgetClickable(actionStartActivity(dayWidgetIntent(context, if (offset == 0) today else days.first())), appearance)
+            .padding(start = 9.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)) {
+        Row(modifier = GlanceModifier.fillMaxWidth().height(headerHeight.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(modifier = GlanceModifier.width(72.dp)) {
-                Text("‹", style = TextStyle(fontSize = scaledSp(22f, appearance), fontWeight = FontWeight.Bold, color = ColorProvider(appearance.accentColor)), modifier = GlanceModifier.width(32.dp).height(headerHeight.dp).widgetControlBackground(appearance).widgetClickable(actionRunCallback<WeekPreviousAction>(), appearance).padding(horizontal = 7.dp, vertical = 2.dp))
+                WidgetControl("‹", GlanceModifier.width(32.dp).height(headerHeight.dp), appearance,
+                    actionRunCallback<WeekPreviousAction>(), 22f)
                 Spacer(modifier = GlanceModifier.width(8.dp))
-                Text("›", style = TextStyle(fontSize = scaledSp(22f, appearance), fontWeight = FontWeight.Bold, color = ColorProvider(appearance.accentColor)), modifier = GlanceModifier.width(32.dp).height(headerHeight.dp).widgetControlBackground(appearance).widgetClickable(actionRunCallback<WeekNextAction>(), appearance).padding(horizontal = 7.dp, vertical = 2.dp))
+                WidgetControl("›", GlanceModifier.width(32.dp).height(headerHeight.dp), appearance,
+                    actionRunCallback<WeekNextAction>(), 22f)
             }
             Text(if (size.width.value < 300f) "${days.first().year}/${days.first().month}" else weekHeaderText(days), maxLines = 1, style = TextStyle(fontSize = scaledSp(if (size.width.value < 250f) 12f else 17f, appearance), fontWeight = FontWeight.Bold, color = ColorProvider(appearance.primaryTextColor), textAlign = TextAlign.Center), modifier = GlanceModifier.defaultWeight())
-            Text("＋", style = TextStyle(fontSize = scaledSp(16f, appearance), fontWeight = FontWeight.Bold, color = ColorProvider(appearance.accentColor), textAlign = TextAlign.End), modifier = GlanceModifier.width(36.dp).height(headerHeight.dp).widgetControlBackground(appearance).widgetClickable(actionStartActivity(createWidgetIntent(context, days.first())), appearance).padding(horizontal = 5.dp, vertical = 2.dp))
+            WidgetControl("＋", GlanceModifier.width(36.dp).height(headerHeight.dp), appearance,
+                    actionStartActivity(createWidgetIntent(context, days.first())), 17f)
         }
         Row(modifier = GlanceModifier.fillMaxWidth().height(weekdayHeight.dp)) {
             days.forEach { day ->

@@ -103,28 +103,40 @@ class WidgetRenderingTest {
         val ids = mutableListOf<Int>()
         val day = todayWidgetDay().toKey()
         val themes = listOf(
-            listOf("light", "#ffffff", "#1a1c1e", "#585f68", "#2563eb", "#eaf1ff"),
-            listOf("dark", "#0f1b31", "#e9f0fa", "#a3b4cc", "#5cc4e6", "#123350"),
-            listOf("sakura", "#fff8fa", "#35232c", "#72505f", "#a52c62", "#fbe1ed"),
-            listOf("leaf", "#f7fcf6", "#233322", "#526a4e", "#326c36", "#dcefd9"),
-            listOf("ocean", "#f5fbff", "#193344", "#476577", "#086d9e", "#d8effa"),
-            listOf("lavender", "#fbf8ff", "#302641", "#665577", "#7042a8", "#ebe0fa"),
-            listOf("glass", "#eef6fb", "#14283a", "#3e576b", "#0a6fa5", "#d2eaf7"),
-            listOf("gold", "#f5eddc", "#2a1d0c", "#5e4a2a", "#8a6110", "#f1e2bd"),
-            listOf("silver", "#eceef1", "#16191e", "#474d57", "#3f4754", "#dfe3e9"),
+            listOf("light", "#f8f6f0", "#202d3a", "#435869", "#305b72", "#e1ebef"),
+            listOf("dark", "#101725", "#f0f4ff", "#bccde1", "#99c9ff", "#233954"),
+            listOf("sakura", "#fff1ed", "#482432", "#764757", "#a43459", "#f8dce5"),
+            listOf("leaf", "#e7f2e2", "#142f27", "#365849", "#116448", "#d0ebdb"),
+            listOf("ocean", "#063047", "#e5fcff", "#bce2ea", "#62ebdd", "#124658"),
+            listOf("lavender", "#ede6ff", "#36234e", "#624e78", "#643aa1", "#e7dbf8"),
+            listOf("glass", "#def6fe", "#0c3646", "#315868", "#006579", "#ccebf3"),
+            listOf("gold", "#201b19", "#fff3d9", "#e2ceb0", "#f2cb7c", "#4b3822"),
+            listOf("silver", "#e3e6eb", "#1b2330", "#424e60", "#394b65", "#d4dde8"),
         )
         try {
             val event = JSONObject().put("id", "glass-sample").put("title", "朝シフト")
                 .put("calendarName", "シフト").put("colorHex", "#327caa")
                 .put("startDate", day).put("endDate", day).put("allDay", true)
+            val samples = JSONArray().put(event)
+            val titles = listOf("夜勤", "早番", "会議", "映画", "遅番", "通院")
+            for (offset in -30..30) {
+                if (offset == 0 || offset % 3 == 0) continue
+                val date = addWidgetDays(todayWidgetDay(), offset).toKey()
+                val index = Math.floorMod(offset, titles.size)
+                samples.put(JSONObject().put("id", "sample-$offset").put("title", titles[index])
+                    .put("startDate", date).put("endDate", date).put("allDay", true)
+                    .put("colorHex", if (index == 1 || index == 4) "#356E85" else "#BA647B")
+                    .put("filledLabel", index == 1 || index == 4))
+            }
             prefs.edit().putInt(WEEK_OFFSET_KEY, 0).putInt(MONTH_OFFSET_KEY, 0)
                 .putString(CALENDAR_OVERVIEW_KEY, JSONObject().put("language", "ja")
-                    .put("events", JSONArray().put(event)).toString()).commit()
+                    .put("events", samples).toString()).commit()
             instrumentation.uiAutomation.adoptShellPermissionIdentity("android.permission.BIND_APPWIDGET")
             runOnMain { host.startListening() }
+            val tapTargets = mutableListOf<Triple<AppWidgetHostView, View, String>>()
             themes.forEach { theme ->
                 val appearance = JSONObject().put("schemaVersion", 1).put("theme", theme[0])
-                    .put("backgroundColor", theme[1]).put("primaryTextColor", theme[2])
+                    .put("backgroundColor", theme[1]).put("surfaceColor", theme[1]).put("primaryTextColor", theme[2])
                     .put("secondaryTextColor", theme[3]).put("accentColor", theme[4])
                     .put("todayColor", theme[5]).put("todayTextColor", theme[4]).put("appFontScale", 1)
                 prefs.edit().putString(WIDGET_APPEARANCE_KEY, appearance.toString()).commit()
@@ -148,6 +160,17 @@ class WidgetRenderingTest {
                         layoutForAssertions(view, 380, height)
                         findText(view, "朝シフト")
                     }
+                    val surface = runOnMain { fullSizeTarget(view, view.width, view.height) }
+                    assertNotNull("$kind の余白にアプリを開く操作がない", surface)
+                    if (kind == "day") {
+                        assertTrue("予定1件の一覧が空欄まで覆っている", runOnMain {
+                            val list = findListView(view)
+                            list != null && list.height < view.height * 0.8
+                        })
+                    }
+                    if (theme == themes.last()) {
+                        tapTargets += Triple(view, requireNotNull(surface), kind)
+                    }
                     saveBitmap(view, "widget-glass-${theme[0]}-$kind.png", 380, height)
                     val expectedInk = when (theme[0]) {
                         "gold" -> android.graphics.Color.parseColor("#2D160B")
@@ -157,6 +180,9 @@ class WidgetRenderingTest {
                     assertEquals(expectedInk, findTextColor(view, "朝シフト"))
                 }
             }
+            // アプリ起動による共有データ再同期を撮影・描画の検証と分ける。
+            runOnMain { host.stopListening() }
+            tapTargets.forEach { (view, surface, kind) -> assertBlankOpensDay(view, surface, kind, day) }
         } finally {
             ids.forEach { host.deleteAppWidgetId(it) }
             runOnMain { host.stopListening() }
@@ -603,6 +629,47 @@ class WidgetRenderingTest {
         }
     }
 
+    private fun fullSizeTarget(view: View, width: Int, height: Int): View? {
+        if (view.hasOnClickListeners() && view.width >= width * 0.95 && view.height >= height * 0.95) return view
+        if (view is android.view.ViewGroup) {
+            for (index in 0 until view.childCount) {
+                fullSizeTarget(view.getChildAt(index), width, height)?.let { return it }
+            }
+        }
+        return null
+    }
+
+    private fun assertBlankOpensDay(host: View, surface: View, kind: String, day: String) {
+        val monitor = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+        val resumed = androidx.test.runner.lifecycle.Stage.RESUMED
+        runOnMain { monitor.getActivitiesInStage(resumed).toList().forEach { it.finish() } }
+        instrumentation.waitForIdleSync()
+        runOnMain {
+            val now = android.os.SystemClock.uptimeMillis()
+            val x = host.width * 0.68f
+            val y = if (kind == "day") host.height * 0.78f else host.height - 3f
+            // 未接続のテスト用ホストでは post されたクリックが処理されないため、
+            // 座標が背景へ届くことと、その実際のクリック先を分けて検証する。
+            var reached = false
+            surface.setOnTouchListener { _, event ->
+                if (event.action == android.view.MotionEvent.ACTION_UP) reached = true
+                false
+            }
+            try {
+                for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+                    val touch = android.view.MotionEvent.obtain(now, now + action * 40L, action, x, y, 0)
+                    try { assertTrue(host.dispatchTouchEvent(touch)) } finally { touch.recycle() }
+                }
+            } finally { surface.setOnTouchListener(null) }
+            assertTrue("$kind の空欄が別の操作に吸収された", reached)
+            assertTrue(surface.performClick())
+        }
+        waitUntil("$kind の空欄から日表示を起動") {
+            runOnMain { monitor.getActivitiesInStage(resumed).any { it.intent?.data.toString() == "calendar-app://day/$day" } }
+        }
+        runOnMain { monitor.getActivitiesInStage(resumed).toList().forEach { it.finish() } }
+    }
+
     private fun findListView(view: View): android.widget.ListView? {
         if (view is android.widget.ListView) return view
         if (view is android.view.ViewGroup) for (i in 0 until view.childCount) findListView(view.getChildAt(i))?.let { return it }
@@ -665,7 +732,7 @@ class WidgetRenderingTest {
         assertTrue("予定が画面外または高さゼロ: $title", boxes.any {
             it.text.contains(title) && it.bottom > it.top && it.right > it.left && it.top >= 0 && it.bottom <= view.height
         })
-        assertTrue("予定の本文色が違う", findTextColor(view, title) == android.graphics.Color.parseColor("#1A1C1E"))
+        assertTrue("予定の本文色が違う", findTextColor(view, title) == android.graphics.Color.parseColor("#202D3A"))
     }
 
     private fun findTextColor(view: View, text: String): Int? {
@@ -833,11 +900,11 @@ class WidgetRenderingTest {
             layoutForAssertions(day, 380, 270)
             saveBitmap(month, "widget-label-month-inspect.png", 380, 515)
             assertLabelRendering(week, "確認予定長め", true, localColor)
-            assertLabelRendering(week, "ラベル155", false, externalColor, android.graphics.Color.parseColor("#1A1C1E"))
+            assertLabelRendering(week, "ラベル155", false, externalColor, android.graphics.Color.parseColor("#202D3A"))
             assertLabelRendering(month, "確認予定長め", true, localColor)
-            assertLabelRendering(month, "ラベル155", false, externalColor, android.graphics.Color.parseColor("#1A1C1E"))
+            assertLabelRendering(month, "ラベル155", false, externalColor, android.graphics.Color.parseColor("#202D3A"))
             assertLabelRendering(day, "確認予定長め", true, localColor)
-            assertLabelRendering(day, "ラベル155", false, externalColor, android.graphics.Color.parseColor("#1A1C1E"))
+            assertLabelRendering(day, "ラベル155", false, externalColor, android.graphics.Color.parseColor("#202D3A"))
             val lastDay = monthGridDays(today.year, today.month).filterNotNull().last()
             val lastEvent = eventsForWidgetDay(readCalendarOverview(context).events, lastDay).first()
             assertTrue("月末予定が画面外または高さゼロ", findBoundedText(month, lastEvent.title))

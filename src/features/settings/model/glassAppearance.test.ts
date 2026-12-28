@@ -37,6 +37,13 @@ describe('glassAppearance', () => {
     expect(readStoredWidgetGlassTransparency()).toBe(100);
   });
 
+  it.each([[0, 100], [15, 55], [25, 25], [70, 70], [100, 100]])('旧値 %i の曇り具合を引き継ぎ、新しい設定を優先する', (old, expected) => {
+    localStorage.setItem('calendar-app.glass-app-transparency', String(old));
+    expect(readStoredAppGlassTransparency()).toBe(expected);
+    localStorage.setItem('calendar-app.glass-app-clarity-v2', '0');
+    expect(readStoredAppGlassTransparency()).toBe(0);
+  });
+
   it('アプリの透過度をCSS変数 --glass-clear(0〜1)へ反映する', () => {
     applyAppGlassTransparency(25);
     expect(document.documentElement.style.getPropertyValue('--glass-clear')).toBe('0.25');
@@ -48,7 +55,7 @@ describe('glassAppearance', () => {
     localStorage.setItem('calendar-app.theme', 'glass');
     localStorage.setItem('calendar-app.glass-app-transparency', '15');
     initTheme();
-    expect(document.documentElement.style.getPropertyValue('--glass-clear')).toBe('0.15');
+    expect(document.documentElement.style.getPropertyValue('--glass-clear')).toBe('0.55');
     expect(document.documentElement.dataset.theme).toBe('glass');
   });
 

@@ -4,7 +4,7 @@ import { syncGlassRefraction } from './glassRefraction';
 
 /**
  * 全テーマ共通のガラス透過度(0〜100%)。
- * - アプリは0%と100%でクリア。ウィジェットは独立した設定で面の濃さを変える。
+ * - 表示する濃度は保存する透明度の逆。アプリとウィジェットで独立。
  * - 文字・入力欄・予定ラベル・反射縁は読みやすさのため透過度に連動させない。
  * - 不正値・欠損・範囲外は既定値へ戻す(範囲外の数値は端に丸める)。
  */
@@ -22,7 +22,7 @@ export const DEFAULT_WIDGET_GLASS_TRANSPARENCY = 35;
 export const DEFAULT_GLASS_REFRACTION = 50;
 const DEFAULT_METAL_GLOSS = 85;
 
-const APP_KEY = 'calendar-app.glass-app-transparency';
+const APP_KEY = 'calendar-app.glass-app-clarity-v2';
 const METAL_GLOSS_KEY = 'calendar-app.metal-gloss';
 const REFRACTION_KEY = 'calendar-app.glass-refraction';
 const WIDGET_KEY = 'calendar-app.glass-widget-transparency';
@@ -54,7 +54,9 @@ function writeStored(key: string, value: number): void {
 }
 
 export function readStoredAppGlassTransparency(): number {
-  return readStored(APP_KEY, DEFAULT_APP_GLASS_TRANSPARENCY);
+  // 旧版は両端で透明だったため、旧設定の曇り具合から復元する。
+  const legacy = readStored('calendar-app.glass-app-transparency', DEFAULT_APP_GLASS_TRANSPARENCY);
+  return readStored(APP_KEY, 100 - Math.min(100 - legacy, 3 * legacy));
 }
 
 export function readStoredWidgetGlassTransparency(): number {

@@ -141,12 +141,12 @@ export function buildDisplacementMap(width: number, height: number, radius: numb
 }
 
 /**
- * 強さ(0〜1)と縁の帯幅(px)から feDisplacementMap の scale を求める。0で変位なし、強さに比例して連続。
+ * 強さ(0〜1)と縁の帯幅(px)から feDisplacementMap の scale を求める。0で変位なし、弱い側を細かく調整できる二次曲線。
  * 見た目の最大変位は MAX_SHIFT_RATIO×帯幅(単調な範囲)。物理の屈折率ではなく画面上の変位の調整値。
  */
 export function displacementScale(strengthUnit: number, band: number): number {
   const s = Number.isFinite(strengthUnit) ? Math.min(1, Math.max(0, strengthUnit)) : 0;
-  return Math.round(((MAX_SHIFT_RATIO * band) / MAP_GAIN) * s * 10) / 10;
+  return Math.round(((MAX_SHIFT_RATIO * band) / MAP_GAIN) * s * (0.6 + 0.4 * s) * 10) / 10;
 }
 
 /** scale から求めた、背景の見た目の最大変位(px)。 */
@@ -156,7 +156,7 @@ export function maxVisualShift(scale: number): number {
 
 /** 縁の帯幅(厚み)。小さな面ほど細くし、中央の平らな読みやすい部分を残す。 */
 export function refractionBand(width: number, height: number): number {
-  return Math.round(Math.min(48, Math.max(10, Math.min(width, height) * 0.32)));
+  return Math.round(Math.min(56, Math.max(10, Math.min(width, height) * 0.34)));
 }
 
 function defsRoot(): SVGSVGElement {

@@ -37,27 +37,38 @@ struct WidgetThemeColors {
                   green: Double((value >> 8) & 255) / 255,
                   blue: Double(value & 255) / 255)
         }
-        let base = rgb(\.backgroundColor, 0xffffff, 0x0f1b31)
-        let accentRGB = rgb(\.accentColor, 0x2563eb, 0x5cc4e6)
+        let base = rgb(\.backgroundColor, 0xf8f6f0, 0x101725)
+        let accentRGB = rgb(\.accentColor, 0x305b72, 0x99c9ff)
         func tintChannel(_ shift: UInt32) -> Double {
             (Double((base >> shift) & 255) * 0.92 + Double((accentRGB >> shift) & 255) * 0.08) / 255
         }
         background = Color(red: tintChannel(16), green: tintChannel(8), blue: tintChannel(0))
-        primary = color(rgb(\.primaryTextColor, 0x1a1c1e, 0xe9f0fa))
-        secondary = color(rgb(\.secondaryTextColor, 0x585f68, 0xa3b4cc))
+        primary = color(rgb(\.primaryTextColor, 0x202d3a, 0xf0f4ff))
+        secondary = color(rgb(\.secondaryTextColor, 0x435869, 0xbccde1))
         accent = color(accentRGB)
-        today = color(rgb(\.todayColor, 0xeaf1ff, 0x123350))
-        todayText = color(rgb(\.todayTextColor, 0x2563eb, 0x5cc4e6))
+        today = color(rgb(\.todayColor, 0xe1ebef, 0x233954))
+        todayText = color(rgb(\.todayTextColor, 0x305b72, 0x99c9ff))
     }
 }
 
 extension WidgetThemeColors {
-    var metalLabelAsset: String? {
+    var labelSurface: Color {
         switch metal {
-        case .gold: return "WidgetMetalLabelGold"
-        case .silver: return "WidgetMetalLabelSilver"
-        case .none: return nil
+        case .gold: return Color(red: 240 / 255.0, green: 213 / 255.0, blue: 152 / 255.0)
+        case .silver: return Color(red: 217 / 255.0, green: 222 / 255.0, blue: 230 / 255.0)
+        case .none: return background.opacity(0.76)
         }
+    }
+
+    var controlFace: some View {
+        let base = metal == .none ? today : labelSurface
+        return Circle()
+            .fill(base)
+            .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.20), .clear, .black.opacity(0.08), .white.opacity(0.12)],
+                                                  startPoint: .topLeading, endPoint: .bottomTrailing)))
+            .overlay(Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.64), .black.opacity(0.16)],
+                                                          startPoint: .top, endPoint: .bottom), lineWidth: 0.8))
+            .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
     }
 
     var metalLabelInk: Color {
@@ -68,15 +79,11 @@ extension WidgetThemeColors {
         }
     }
 
-    @ViewBuilder
     func labelFace(fallback: Color) -> some View {
-        if let metalLabelAsset {
-            Image(metalLabelAsset)
-                .resizable(capInsets: EdgeInsets(top: 20, leading: 28, bottom: 27, trailing: 28), resizingMode: .stretch)
-                .accessibilityHidden(true)
-        } else {
-            RoundedRectangle(cornerRadius: 10, style: .continuous).fill(fallback)
-        }
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .fill(metal == .none ? fallback : labelSurface)
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(.white.opacity(0.24), lineWidth: 0.6))
     }
 }
 
@@ -120,15 +127,15 @@ struct WidgetGlassSurface: View {
         if colors.glass, let tones = colors.metal.tones {
             let face = reduceTransparency ? 1 : 1 - min(max(colors.glassTransparency, 0), 1)
             let hi = metalColor(tones.highlight), body = metalColor(tones.body), deep = metalColor(tones.deep)
-            let spread = 6 + 6 * optics.refraction
+            let spread = 4 + 12 * optics.refraction
             ZStack {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(LinearGradient(stops: [.init(color: hi.opacity(0.09 + 0.28 * face), location: 0),
+                    .fill(LinearGradient(stops: [.init(color: hi.opacity(0.04 + 0.12 * face), location: 0),
                                                  .init(color: body.opacity(0.06 + 0.10 * face), location: 0.105),
                                                  .init(color: deep.opacity(0.12 * face), location: 0.145),
                                                  .init(color: .clear, location: 0.62),
                                                  .init(color: deep.opacity(0.14 * face), location: 0.86),
-                                                 .init(color: hi.opacity(0.07 + 0.24 * face), location: 1)],
+                                                 .init(color: hi.opacity(0.04 + 0.12 * face), location: 1)],
                                          startPoint: UnitPoint(x: 0, y: 0), endPoint: UnitPoint(x: 0.18, y: 1)))
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .stroke(LinearGradient(stops: [.init(color: deep.opacity(0.55), location: 0),
@@ -190,7 +197,7 @@ struct WidgetGlassSurface: View {
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
             }
-            .opacity(optics.grain)
+            .opacity(optics.grain * 0.35)
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .allowsHitTesting(false)
         }
@@ -200,7 +207,7 @@ struct WidgetGlassSurface: View {
     @ViewBuilder
     private var innerLight: some View {
         if glassActive {
-            let spread = 5 + 5 * optics.refraction
+            let spread = 3 + 11 * optics.refraction
             ZStack {
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .stroke(LinearGradient(stops: [.init(color: .clear, location: 0.5), .init(color: .white.opacity(optics.sheen), location: 1)],
@@ -310,6 +317,32 @@ struct FeaturedEventsWidgetEntryView: View {
         }
     }
 
+    private func eventRow(_ event: FeaturedWidgetEvent) -> some View {
+        HStack(spacing: 8) {
+            let rgb = FeaturedWidgetData.colorRGB(event.colorHex)
+            RoundedRectangle(cornerRadius: 2)
+                .fill(Color(red: Double((rgb >> 16) & 255) / 255,
+                            green: Double((rgb >> 8) & 255) / 255,
+                            blue: Double(rgb & 255) / 255))
+                .frame(width: 4, height: 24)
+                .accessibilityHidden(true)
+            Text(FeaturedWidgetData.startLabel(event))
+                .font(.footnote.bold())
+                .lineLimit(2)
+                .widgetUpdate(FeaturedWidgetData.startLabel(event), reduceMotion: reduceMotion)
+            Text(event.calendarName)
+                .font(.footnote)
+                .lineLimit(1)
+        }
+        .padding(.leading, 11)
+        .padding(.trailing, 8)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundColor(colors.metalLabelInk)
+        .background { colors.labelFace(fallback: colors.today.opacity(0.65)) }
+        .widgetUpdate(event, reduceMotion: reduceMotion)
+    }
+
     private var content: some View {
         VStack(alignment: .leading, spacing: 10) {
             if entry.events.isEmpty {
@@ -319,29 +352,14 @@ struct FeaturedEventsWidgetEntryView: View {
             } else {
                 // 配列順が優先順位。ID重複があってもSwiftUIの行識別を壊さない。
                 ForEach(Array(entry.events.prefix(rowLimit).enumerated()), id: \.offset) { _, event in
-                    HStack(spacing: 8) {
-                        let rgb = FeaturedWidgetData.colorRGB(event.colorHex)
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(Color(red: Double((rgb >> 16) & 255) / 255,
-                                        green: Double((rgb >> 8) & 255) / 255,
-                                        blue: Double(rgb & 255) / 255))
-                            .frame(width: 4, height: 24)
-                            .accessibilityHidden(true)
-                        Text(FeaturedWidgetData.startLabel(event))
-                            .font(.footnote.bold())
-                            .lineLimit(2)
-                            .widgetUpdate(FeaturedWidgetData.startLabel(event), reduceMotion: reduceMotion)
-                        Text(event.calendarName)
-                            .font(.footnote)
-                            .lineLimit(1)
+                    // 小サイズは全体が一つのリンク。中・大では各予定を個別に開く。
+                    if family == .systemSmall {
+                        eventRow(event)
+                    } else {
+                        Link(destination: FeaturedWidgetData.deepLink(event, now: entry.date)) {
+                            eventRow(event)
+                        }
                     }
-                    .padding(.leading, 11)
-                    .padding(.trailing, 8)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .foregroundColor(colors.metalLabelInk)
-                    .background { colors.labelFace(fallback: colors.today.opacity(0.65)) }
-                    .widgetUpdate(event, reduceMotion: reduceMotion)
                 }
             }
             Spacer(minLength: 0)
@@ -351,7 +369,7 @@ struct FeaturedEventsWidgetEntryView: View {
         .transaction { transaction in
             if reduceMotion { transaction.animation = nil; transaction.disablesAnimations = true }
         }
-        .widgetURL(FeaturedWidgetData.deepLink(entry.events.first, now: entry.date))
+        .widgetURL(FeaturedWidgetData.deepLink(family == .systemSmall ? entry.events.first : nil, now: entry.date))
     }
 
     var body: some View {

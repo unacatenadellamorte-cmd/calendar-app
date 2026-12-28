@@ -42,6 +42,7 @@ struct CalendarGridWidgetEntryView: View {
             gridContent(availableHeight: geometry.size.height)
                 .padding(.leading, 3)
         }
+        .widgetURL(FeaturedWidgetData.deepLink(nil, now: entry.date))
         .transaction { transaction in
             if reduceMotion { transaction.animation = nil; transaction.disablesAnimations = true }
         }
@@ -61,9 +62,9 @@ struct CalendarGridWidgetEntryView: View {
                 Link(destination: CalendarGridData.createLink(for: entry.date)) {
                     Image(systemName: "plus")
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(colors.accent)
+                        .foregroundColor(colors.metal == .none ? colors.accent : colors.metalLabelInk)
                         .frame(width: 28, height: 24)
-                        .background(colors.today, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .background { colors.controlFace }
                         .accessibilityLabel(CalendarGridData.addEventLabel(language: language))
                 }
             }
@@ -161,11 +162,10 @@ struct CalendarGridWidgetEntryView: View {
                     .frame(height: pitch)
                     .padding(.leading, 3)
                     .padding(.trailing, 1)
-                    .frame(maxWidth: metalLabel ? .infinity : nil, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .background {
-                        if metalLabel, let asset = colors.metalLabelAsset {
-                            Image(asset).resizable()
-                                .accessibilityHidden(true)
+                        if metalLabel || !event.filledLabel {
+                            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(colors.labelSurface)
                         }
                     }
                 }
@@ -174,11 +174,12 @@ struct CalendarGridWidgetEntryView: View {
         .padding(.top, 1)
         .frame(maxWidth: .infinity)
         .frame(height: height, alignment: .topLeading)
+        .contentShape(Rectangle())
         .widgetUpdate(day.isToday, reduceMotion: reduceMotion)
     }
 
     private func usesMetalLabel(_ event: CalendarOverviewEvent, shown: [[CalendarOverviewEvent]], column: Int) -> Bool {
-        guard colors.metalLabelAsset != nil else { return false }
+        guard colors.metal != .none else { return false }
         guard !event.id.isEmpty else { return true }
         let before = column > 0 && shown[column - 1].contains { $0.id == event.id }
         let after = column + 1 < shown.count && shown[column + 1].contains { $0.id == event.id }

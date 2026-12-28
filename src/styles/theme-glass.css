@@ -1,6 +1,6 @@
 /*
  * ガラスの面(全テーマ共通)。useTheme.ts が :root[data-glass] を付け、どのテーマでも同じ3設定を使う。
- * - 透明〜すりガラス: 「アプリの透過度」(--glass-clear: 0〜1)。透明側はぼかし無しのクリアな面、
+ * - 透明〜すりガラス: 「アプリのガラス濃度」の逆(--glass-clear: 0〜1)。透明側はぼかし無しのクリアな面、
  *   下げるほど背後の形と色がぼけて透ける、すりガラスへ連続して変わる。
  * - 屈折: 「屈折の強さ」(--glass-refraction: 0〜1)。対応する描画系(Chromium系)では glassRefraction.ts が
  *   面ごとのSVG変位マップを --glass-refraction-filter として渡し、縁で背後だけを実際に曲げる。
@@ -14,7 +14,7 @@
  *   (ぼかし0・面の明暗補正は最小)、下げるほど ぼかし・面の濃さ・表面の細かな粗さ(ノイズ)が連続して増えるマット。
  *   面全体のコントラスト圧縮で透過感を潰さない(旧版は100%で背景コントラスト0.2倍のため色の変化にしか見えなかった)。
  * - 読みやすさ: 保護は文字の周りだけ。文字色と反対の細い光彩(1px)+近い光彩(3px/8px)と1pxの浮き彫り影を
- *   透明側ほど強くする(ぼかし・歪みはかけない)。面には最小の保護面(明るい面14%/帯38%)だけ残す。
+ *   透明側ほど強くする(ぼかし・歪みはかけない)。面には最小の保護面(帯38%)だけ残す。
  *   補助文字は透明側で本文色へ寄せる。色付きの予定・ボタン・入力欄には文字影を付けない。
  * - 低負荷fallback: 透過軽減設定・ぼかし非対応では不透明寄りの面に切り替え、ぼかしを使わない。
  * - 動きは足さない(常時アニメーションなし)。月の格子にはフィルターを掛けない(スワイプ負荷)。
@@ -28,10 +28,10 @@
 /* ---- テーマ別の係数(明るい面が既定) ---- */
 html:root[data-glass] {
   --gl-clear: var(--glass-clear);
-  /* 0%は素通し。途中は曇り、100%へ向かうと再びクリアになる。 */
-  --gl-frost: min(calc(1 - var(--gl-clear)), calc(3 * var(--gl-clear)));
-  --gl-face-presence: min(1, calc(10 * var(--gl-clear)));
-  --gl-r: var(--glass-refraction);
+  /* 濃度0%で透明、100%ですりガラス。 */
+  --gl-frost: clamp(0, calc(1 - var(--gl-clear)), 1);
+  --gl-face-presence: min(1, calc(3 * var(--gl-frost)));
+  --gl-r: calc(var(--glass-refraction) * (0.6 + 0.4 * var(--glass-refraction)));
   /* 面の文字が暗い(=背景を明るく寄せる)なら正、明るい文字なら負。 */
   --gl-card-lift: 0.9;
   --gl-tone-strength: 0.8;
@@ -48,16 +48,15 @@ html:root[data-glass] {
   --gl-ink2-src: var(--color-ink-secondary);
   --gl-face-src: color-mix(in srgb, var(--color-surface-raised) calc(100% - var(--gl-tint)), var(--color-accent));
   --gl-chrome-src: var(--color-chrome-surface);
-  /* 面の濃さ: 透明側は最小14%(保護面)、すりガラス側は最大32%(Blenderのマット板と同じく大きな形はぼけて残る)。 */
+  /* 面の濃さ: 透明側は無着色、すりガラス側は最大32%(Blenderのマット板と同じく大きな形はぼけて残る)。 */
   --gl-face: color-mix(in srgb, var(--gl-face-src) calc((0.14 * var(--gl-face-presence) + 0.18 * var(--gl-frost)) * 100%), transparent);
   /* 帯(見出し・切替・下ナビ)は透明側38%〜マット側68%。白文字の保護は背後を沈める明るさ補正と文字の光彩で行う。 */
   --gl-chrome-face: color-mix(in srgb, var(--gl-chrome-src) calc((0.38 + 0.30 * var(--gl-frost)) * 100%), transparent);
   /* ぼかし非対応端末用。透明側を半分までに抑える。 */
   --gl-face-solid: color-mix(in srgb, var(--gl-face-src) calc((1 - 0.45 * var(--gl-clear)) * 100%), transparent);
   --gl-chrome-solid: color-mix(in srgb, var(--gl-chrome-src) calc((1 - 0.3 * var(--gl-clear)) * 100%), transparent);
-  /* ぼかし半径: 両端0px。途中で曇りが強くなる。目の感じ方(対数的)に合わせ f^2・f^3 で増やし、
-     75%で細線がわずかに柔らぐ→50%で細線が消え格子は残る→0%ではぼかしを消す、の連続変化にする。 */
-  --gl-blur: calc(4px * var(--gl-frost) * var(--gl-frost) + 4px * var(--gl-frost) * var(--gl-frost) * var(--gl-frost));
+  /* 濃度0・50・100%でぼかし半径は0・4・14px。 */
+  --gl-blur: calc(2px * var(--gl-frost) + 12px * var(--gl-frost) * var(--gl-frost));
   /* 背後の明暗補正は弱く一定(面全体の透過感を潰さない)。明るい面は少し明るく、暗い面は少し沈める。 */
   --gl-tone-contrast: calc(1 - 0.12 * var(--gl-tone-strength));
   --gl-card-tone: contrast(var(--gl-tone-contrast)) brightness(calc(1 + 0.12 * var(--gl-card-lift)));
@@ -113,7 +112,7 @@ html:root[data-glass][data-theme='glass'] {
 /*
  * ゴールド/シルバー(2026-11-24): 磨いた金属。Blender比較(ゴールドとシルバー-20261124)で
  * 同じ板・同じ固定照明(右下の帯光+左上のキー)に置いた金/銀の見え方を基準にした。
- * - 面: 広い明暗のグラデーション(上=明部、下=陰)。透過0%では面の着色をしない(--gl-face-presence)。
+ * - 面: 広い明暗のグラデーション(上=明部、下=陰)。濃度0%では面の着色をしない(--gl-face-presence)。
  * - 面取り: 左上は暗い段差、右下は白寄りの反射→材質色→暗い帯→照り返し、の順で幅を持たせる。
  * - 透過で面が透明でも、縁の面取り(内側の影)に材質を残す。
  * - 色付き予定・操作色はテーマ色で塗り替えない(面と縁だけが金属)。

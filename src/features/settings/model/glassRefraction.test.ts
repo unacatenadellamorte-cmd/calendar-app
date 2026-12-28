@@ -31,7 +31,10 @@ describe('変位量', () => {
     const band = refractionBand(340, 120);
     expect(displacementScale(0, band)).toBe(0);
     expect(displacementScale(0.5, band)).toBeGreaterThan(0);
-    expect(displacementScale(0.5, band)).toBeCloseTo(displacementScale(1, band) / 2, 0);
+    expect(displacementScale(0.5, band)).toBeCloseTo(displacementScale(1, band) * 0.4, 0);
+    for (let n = 1; n <= 100; n++) {
+      expect(displacementScale(n / 100, band)).toBeGreaterThan(displacementScale((n - 1) / 100, band));
+    }
     expect(displacementScale(Number.NaN, band)).toBe(0);
     expect(displacementScale(3, band)).toBe(displacementScale(1, band));
     // 断面 (1+cos πt)/2 の最大傾き π/2 × 変位/帯幅 < 1 なら単調(折り返さない)。
@@ -51,6 +54,6 @@ describe('変位量', () => {
   it('小さな面ほど縁の帯を細くし、中央の平らな読みやすい部分を残す', () => {
     expect(refractionBand(340, 44)).toBeLessThan(refractionBand(340, 200));
     expect(refractionBand(340, 44) * 2).toBeLessThan(44);
-    expect(refractionBand(2000, 2000)).toBe(48);
+    expect(refractionBand(2000, 2000)).toBe(56);
   });
 });

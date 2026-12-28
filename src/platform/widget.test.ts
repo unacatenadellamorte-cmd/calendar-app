@@ -464,8 +464,8 @@ describe('buildWidgetAppearance', () => {
     const appearance = buildWidgetAppearance();
     expect(appearance).toMatchObject({
       theme: 'ocean',
-      backgroundColor: '#f5fbff',
-      accentColor: '#086d9e',
+      backgroundColor: '#063047',
+      accentColor: '#62ebdd',
       appFontScale: 1.2,
     });
   });

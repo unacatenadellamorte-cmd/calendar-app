@@ -18,6 +18,12 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
 import jp.ryo.multicalendar.R
@@ -78,8 +84,13 @@ internal data class WidgetGlassOptics(
     val grainAlpha: Float = 0f,
 )
 
+private fun WidgetAppearance.rimStrength(): Float {
+    val s = if (glassRefraction.isFinite()) glassRefraction.coerceIn(0f, 1f) else DEFAULT_WIDGET_GLASS_REFRACTION
+    return s * (0.6f + 0.4f * s)
+}
+
 internal fun widgetGlassOptics(appearance: WidgetAppearance): WidgetGlassOptics {
-    val refraction = appearance.glassRefraction.let { if (it.isFinite()) it.coerceIn(0f, 1f) else DEFAULT_WIDGET_GLASS_REFRACTION }
+    val refraction = appearance.rimStrength()
     val frost = 1f - appearance.glassTransparency.let { if (it.isFinite()) it.coerceIn(0f, 1f) else DEFAULT_WIDGET_GLASS_TRANSPARENCY }
     return WidgetGlassOptics(
         rimWidthDp = 1f + 0.5f * refraction,
@@ -98,21 +109,15 @@ internal fun GlanceModifier.widgetClickable(action: Action, appearance: WidgetAp
 
 /** RemoteViewsで使える描画資産を、保存済みテーマのアクセント色に対応させる。 */
 internal fun widgetRippleResource(appearance: WidgetAppearance): Int = when (appearance.accentColor.toArgb() and 0xffffff) {
-    0x5cc4e6 -> R.drawable.widget_touch_feedback_dark
-    0xa52c62 -> R.drawable.widget_touch_feedback_sakura
-    0x326c36 -> R.drawable.widget_touch_feedback_leaf
-    0x086d9e -> R.drawable.widget_touch_feedback_ocean
-    0x7042a8 -> R.drawable.widget_touch_feedback_lavender
-    0x0a6fa5 -> R.drawable.widget_touch_feedback_glass
-    0x8a6110 -> R.drawable.widget_touch_feedback_gold
-    0x3f4754 -> R.drawable.widget_touch_feedback_silver
+    0x5cc4e6, 0x99c9ff -> R.drawable.widget_touch_feedback_dark
+    0xa52c62, 0xa43459 -> R.drawable.widget_touch_feedback_sakura
+    0x326c36, 0x116448 -> R.drawable.widget_touch_feedback_leaf
+    0x086d9e, 0x62ebdd -> R.drawable.widget_touch_feedback_ocean
+    0x7042a8, 0x643aa1 -> R.drawable.widget_touch_feedback_lavender
+    0x0a6fa5, 0x006579 -> R.drawable.widget_touch_feedback_glass
+    0x8a6110, 0xf2cb7c -> R.drawable.widget_touch_feedback_gold
+    0x3f4754, 0x394b65 -> R.drawable.widget_touch_feedback_silver
     else -> R.drawable.widget_touch_feedback
-}
-
-internal fun widgetMetalLabelResource(metal: WidgetMetal): Int? = when (metal) {
-    WidgetMetal.GOLD -> R.drawable.widget_metal_label_gold
-    WidgetMetal.SILVER -> R.drawable.widget_metal_label_silver
-    WidgetMetal.NONE -> null
 }
 
 internal fun widgetMetalLabelInk(metal: WidgetMetal): Color? = when (metal) {
@@ -121,34 +126,58 @@ internal fun widgetMetalLabelInk(metal: WidgetMetal): Color? = when (metal) {
     WidgetMetal.NONE -> null
 }
 
-/** ラベルの文字は端末で表示し、Blenderから書き出した面と縁だけを共有する。 */
+/** 予定の色と文字の明暗を保ち、金属面の反射はボタンに絞る。 */
 internal fun GlanceModifier.widgetAgendaLabel(eventColor: Color, filled: Boolean, appearance: WidgetAppearance): GlanceModifier {
-    val metal = widgetMetalLabelResource(appearance.metal)
     return when {
-        metal != null -> background(ImageProvider(metal))
+        appearance.metal != WidgetMetal.NONE -> background(widgetMetalFace(appearance.metal))
         filled -> background(eventColor)
         else -> this
     }
 }
 
-/** TextViewのクリップ差に依存せず、小さな操作面にも丸い縁を描く。 */
+/** 細い文字には強い鏡面反射を重ねず、明るさを揃えた金属面を使う。 */
+internal fun widgetMetalFace(metal: WidgetMetal): Color =
+    if (metal == WidgetMetal.GOLD) Color(0xFFF0D598) else Color(0xFFD9DEE6)
+
+internal val WidgetAppearance.controlInk: Color
+    get() = widgetMetalLabelInk(metal) ?: accentColor
+
+/** ラベルの配置とタップ領域を揃え、文字の拡大時も操作面の中央に置く。 */
+@Composable
+internal fun WidgetControl(symbol: String, modifier: GlanceModifier, appearance: WidgetAppearance,
+                           action: Action, size: Float, font: WidgetAppearance = appearance) {
+    Box(modifier = modifier.widgetControlBackground(appearance).widgetClickable(action, appearance),
+        contentAlignment = Alignment.Center) {
+        Text(symbol, maxLines = 1, style = TextStyle(fontSize = scaledSp(size, font),
+            fontWeight = FontWeight.Bold, color = ColorProvider(appearance.controlInk)))
+    }
+}
+
+/** 小さい操作面は中央の反射を抑えて、上縁と接地側に明暗を付ける。 */
 @Composable
 internal fun GlanceModifier.widgetControlBackground(appearance: WidgetAppearance): GlanceModifier {
-    widgetMetalLabelResource(appearance.metal)?.let { return background(ImageProvider(it)) }
     val image = remember(appearance) {
         val bitmap = Bitmap.createBitmap(96, 108, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val bounds = RectF(1f, 1f, 95f, 107f)
+        val bounds = RectF(2f, 6f, 94f, 98f)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.shader = LinearGradient(0f, 0f, 96f, 108f,
-            mixWidgetColor(appearance.todayColor, Color.White, 0.10f).toArgb(),
-            appearance.todayColor.toArgb(), Shader.TileMode.CLAMP)
-        canvas.drawRoundRect(bounds, 24f, 24f, paint)
+        val tones = widgetMetalTones(appearance.metal)
+        val base = tones?.body ?: appearance.todayColor
+        val colors = if (tones == null) {
+            listOf(mixWidgetColor(base, Color.White, 0.12f), base, mixWidgetColor(base, appearance.backgroundColor, 0.35f))
+        } else {
+            listOf(tones.highlight, mixWidgetColor(base, tones.highlight, 0.55f), base,
+                mixWidgetColor(base, tones.highlight, 0.76f), base)
+        }
+        paint.color = 0x24081726
+        canvas.drawOval(RectF(3f, 11f, 93f, 104f), paint)
+        paint.alpha = 255
+        paint.shader = LinearGradient(35f, 5f, 60f, 100f, colors.map { it.toArgb() }.toIntArray(), null, Shader.TileMode.CLAMP)
+        canvas.drawOval(bounds, paint)
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 2f
-        paint.shader = LinearGradient(0f, 0f, 96f, 108f,
-            Color.White.copy(alpha = 0.32f).toArgb(), appearance.accentColor.copy(alpha = 0.18f).toArgb(), Shader.TileMode.CLAMP)
-        canvas.drawRoundRect(bounds, 24f, 24f, paint)
+        paint.strokeWidth = 2.5f
+        paint.shader = LinearGradient(45f, 6f, 55f, 98f, 0xABFFFFFF.toInt(), 0x36071525, Shader.TileMode.CLAMP)
+        canvas.drawOval(bounds, paint)
         bitmap
     }
     return background(ImageProvider(image))
@@ -219,7 +248,7 @@ private fun drawGlassLayers(canvas: Canvas, bounds: RectF, radius: Float, width:
     if (optics.grainAlpha > 0.005f) {
         // すりガラスの表面の粗さ: 固定の粒模様を繰り返して面に重ねる(毎回同じ模様・軽量)。
         paint.shader = BitmapShader(widgetGrainTile(density), Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
-        paint.alpha = (255 * optics.grainAlpha).roundToInt().coerceIn(0, 255)
+        paint.alpha = (90 * optics.grainAlpha).roundToInt().coerceIn(0, 255)
         canvas.drawRoundRect(bounds, radius, radius, paint)
         paint.alpha = 255
     }
@@ -235,7 +264,7 @@ private fun drawGlassLayers(canvas: Canvas, bounds: RectF, radius: Float, width:
         canvas.clipPath(Path().apply { addRoundRect(bounds, radius, radius, Path.Direction.CW) })
         val glow = Paint(Paint.ANTI_ALIAS_FLAG)
         glow.style = Paint.Style.STROKE
-        val spread = (5f + 5f * appearance.glassRefraction.coerceIn(0f, 1f)) * density
+        val spread = (3f + 11f * appearance.rimStrength()) * density
         glow.strokeWidth = spread
         glow.maskFilter = BlurMaskFilter(spread * 0.9f, BlurMaskFilter.Blur.NORMAL)
         // 右下へ向かって明るく(光が厚みを通って出る側)。
@@ -336,16 +365,16 @@ private fun drawMetalLayers(canvas: Canvas, bounds: RectF, radius: Float, width:
     val w = width.toFloat()
     val h = height.toFloat()
     val face = 1f - appearance.glassTransparency.let { if (it.isFinite()) it.coerceIn(0f, 1f) else DEFAULT_WIDGET_GLASS_TRANSPARENCY }
-    val refraction = appearance.glassRefraction.let { if (it.isFinite()) it.coerceIn(0f, 1f) else DEFAULT_WIDGET_GLASS_REFRACTION }
+    val refraction = appearance.rimStrength()
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     // 明部と暗部の境を絞って照明の輪郭を出す。中央の文字にかかる濃さは控えめにする。
     paint.shader = LinearGradient(0f, 0f, w * 0.18f, h,
-        intArrayOf(tones.highlight.copy(alpha = 0.09f + 0.28f * face).toArgb(),
+        intArrayOf(tones.highlight.copy(alpha = 0.04f + 0.12f * face).toArgb(),
             tones.body.copy(alpha = 0.06f + 0.10f * face).toArgb(),
             tones.deep.copy(alpha = 0.12f * face).toArgb(),
             Color.Transparent.toArgb(),
             tones.deep.copy(alpha = 0.14f * face).toArgb(),
-            tones.highlight.copy(alpha = 0.07f + 0.24f * face).toArgb()),
+            tones.highlight.copy(alpha = 0.04f + 0.12f * face).toArgb()),
         floatArrayOf(0f, 0.105f, 0.145f, 0.62f, 0.86f, 1f), Shader.TileMode.CLAMP)
     canvas.drawRoundRect(bounds, radius, radius, paint)
     paint.shader = null
@@ -354,7 +383,7 @@ private fun drawMetalLayers(canvas: Canvas, bounds: RectF, radius: Float, width:
     canvas.clipPath(Path().apply { addRoundRect(bounds, radius, radius, Path.Direction.CW) })
     val bevel = Paint(Paint.ANTI_ALIAS_FLAG)
     bevel.style = Paint.Style.STROKE
-    val spread = (6f + 6f * refraction) * density
+    val spread = (4f + 12f * refraction) * density
     bevel.strokeWidth = spread
     bevel.maskFilter = BlurMaskFilter(spread * 0.8f, BlurMaskFilter.Blur.NORMAL)
     // 面取りの陰(左上)と照り返し(右下)。透過に関係なく縁に材質を残す。

@@ -61,6 +61,7 @@ class WidgetGlassTransparencyTest {
     @Test fun `屈折0では色分散が消え、強いほど縁が太く明るい`() {
         val none = widgetGlassOptics(WidgetAppearance(glass = true, glassRefraction = 0f))
         val max = widgetGlassOptics(WidgetAppearance(glass = true, glassRefraction = 1f))
+        assertEquals(1.2f, widgetGlassOptics(WidgetAppearance(glass = true, glassRefraction = 0.5f)).rimWidthDp, 0.0001f)
         assertEquals(0f, none.dispersionAlpha, 0f)
         assert(max.rimWidthDp > none.rimWidthDp && max.rimAlpha > none.rimAlpha && max.sheenAlpha > none.sheenAlpha)
         assert(max.rimAlpha <= 1f && max.sheenAlpha <= 1f)

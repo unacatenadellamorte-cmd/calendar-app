@@ -52,7 +52,7 @@ final class FeaturedWidgetDataTests: XCTestCase {
         // 透過100%でも面を30%残す(文字の保護面)。
         XCTAssertEqual(1 - WidgetGlassOptics.clearRange, 0.3, accuracy: 0.0001)
         let broken = WidgetGlassOptics(transparency: .nan, refraction: .infinity)
-        XCTAssertEqual(broken.refraction, WidgetAppearanceData.defaultGlassRefraction, accuracy: 0.0001)
+        XCTAssertEqual(broken.refraction, 0.4, accuracy: 0.0001)
     }
 
     func testWidgetAppearanceReadsSameAppGroupKey() throws {
