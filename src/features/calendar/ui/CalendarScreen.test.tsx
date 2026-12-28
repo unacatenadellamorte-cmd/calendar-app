@@ -815,14 +815,21 @@ describe('CalendarScreen', () => {
       fireEvent.click(screen.getByRole('button', { name: '閉じる' }));
       const tile = await screen.findByRole('button', { name: /の写真を拡大/ });
       photoPlugin.listAssets.mockResolvedValue({ assets: [{ id: 'qa-next-photo', createdMs: Date.UTC(2026, 8, 9, 1) }], hasMore: false });
+      // 低速な実行環境でも、写真の再描画にかかる実時間と合成クリックの間隔を分離する。
+      vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+      vi.setSystemTime(new Date('2026-09-08T00:00:00+09:00'));
       swipe(tile, 100, 20);
-      const nextTile = await screen.findByRole('button', { name: /の写真を拡大/ });
+      await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+      const nextTile = screen.getByRole('button', { name: /の写真を拡大/ });
       fireEvent.click(nextTile, { detail: 1 });
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       // キーボード由来のクリック(detail=0)は直後でも通す。
       photoPlugin.listAssets.mockResolvedValue({ assets: [{ id: 'qa-photo', createdMs: Date.UTC(2026, 8, 8, 1) }], hasMore: false });
       swipe(nextTile, 20, 100);
-      fireEvent.click(await screen.findByRole('button', { name: /の写真を拡大/ }), { detail: 0 });
+      await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /の写真を拡大/ }), { detail: 0 });
+      });
       expect(screen.getByRole('dialog', { name: '写真' })).toBeInTheDocument();
     });
 
