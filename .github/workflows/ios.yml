@@ -15,7 +15,7 @@ on:
         type: boolean
         default: false
       upload:
-        description: 検証済みの1.0.27 (51)をApp Store Connectへ送信する
+        description: 検証済みの1.0.27 (52)をApp Store Connectへ送信する
         type: boolean
         default: false
       release:
@@ -251,7 +251,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: ios-app-store-ipa
-          run-id: 52499497025
+          run-id: 52515636336
           github-token: ${{ github.token }}
           path: verified-build
       - name: 成果物のハッシュとバージョンを照合
@@ -259,12 +259,12 @@ jobs:
           python3 - <<'PY'
           import hashlib, pathlib, plistlib, zipfile
           ipa = pathlib.Path('verified-build/Multi-calendar.ipa')
-          assert hashlib.sha256(ipa.read_bytes()).hexdigest() == '982b0c850512cc011c1e9b421cd6dabca5a10c3f7ce9b925345bfa62580c1335', '検証済みIPAと一致しません'
+          assert hashlib.sha256(ipa.read_bytes()).hexdigest() == 'aa907987a15e7f75b063cb139bfda56b2fb1c7759286f372df231ac35564330a', '検証済みIPAと一致しません'
           with zipfile.ZipFile(ipa) as archive:
               info = plistlib.loads(archive.read('Payload/App.app/Info.plist'))
               assert info['CFBundleIdentifier'] == 'jp.ryo.multicalendar'
               assert info['CFBundleShortVersionString'] == '1.0.27'
-              assert info['CFBundleVersion'] == '51'
+              assert info['CFBundleVersion'] == '52'
           print('検証済みIPAの同一性を確認しました。')
           PY
       - name: Appleへアップロード
