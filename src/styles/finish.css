@@ -144,7 +144,7 @@
   color:var(--finish-ink)!important;background:linear-gradient(165deg,#ffffff12,transparent 60%),color-mix(in srgb,var(--finish-paper) 93%,var(--event-stripe))!important;
   box-shadow:inset 2px 0 var(--event-stripe),inset 0 1px #fff4,inset 0 -1px #04142912,0 1px 2px #0d112023!important;
 }
-.month-event-chip[data-shift-label]:not([data-joined-before],[data-joined-after]) {
+.month-event-chip[data-shift-label] {
   background:linear-gradient(165deg,#ffffff25,transparent 60%,#131a291a),var(--color-accent)!important;
   color:var(--color-on-accent)!important;box-shadow:inset 0 -2px var(--event-stripe),inset 0 1px #ffffff60,0 1px 3px #10162230!important;
   padding-inline:2px!important;text-align:center!important;
@@ -158,7 +158,7 @@
   color:#221e19!important;box-shadow:inset 0 1px 1px #ffffffe0,inset 0 -2px 2px #23180742,inset 1px 0 1px #fff7,0 1px 1px #0004,0 4px 9px #0002!important;
 }
 :root:is([data-theme=gold],[data-theme=silver]) :is(.shift-control,.calendar-label.aspect-square,.screen-actions button:last-child) * {color:#221e19!important;text-shadow:none!important}
-:root:is([data-theme=gold],[data-theme=silver]) .month-event-chip[data-shift-label]:not([data-joined-before],[data-joined-after]) {background:linear-gradient(117deg,#fff3,transparent 40%,#fff5 90%),var(--finish-base)!important;color:#211d19!important}
+:root:is([data-theme=gold],[data-theme=silver]) .month-event-chip[data-shift-label] {background:linear-gradient(117deg,#fff3,transparent 40%,#fff5 90%),var(--finish-base)!important;color:#211d19!important}
 @media (prefers-reduced-transparency:reduce) {
   .app-shell :is(.calendar-glass-panel,.calendar-search,.screen-header,.calendar-date-nav,.calendar-view-switcher) {background:var(--finish-paper)!important;backdrop-filter:none!important}
 }
@@ -172,7 +172,7 @@
 .month-event-chip .month-event-title>span {display:inline-flex;align-items:center;gap:2px}
 .month-event-chip[data-shift-label] .month-event-title:not(.is-marquee)>span {min-width:100%}
 .month-event-chip svg {color:inherit!important;filter:none!important}
-.month-event-chip:not([data-joined-before],[data-joined-after]) .month-event-title * {color:inherit!important;text-shadow:none!important}
+.month-event-chip:is([data-shift-label],:not([data-joined-before],[data-joined-after])) .month-event-title * {color:inherit!important;text-shadow:none!important}
 .calendar-view-switcher,.calendar-date-nav {text-shadow:0 0 4px var(--finish-paper)!important}
 .app-shell .screen-header {background:color-mix(in srgb,var(--finish-paper) 78%,transparent)!important;backdrop-filter:blur(12px)!important}
 .app-shell .calendar-glass-panel>.grid {background:color-mix(in srgb,var(--finish-paper) calc(42% * var(--gl-frost)),transparent)!important}
@@ -191,4 +191,42 @@
 
 @media (prefers-reduced-transparency:reduce) {
   .app-shell .calendar-label.aspect-square {background-color:var(--finish-paper)!important}
+}
+
+/* 日またぎの塗りは隣接する連結用SVGに任せる。段差の内角を塗りつぶさず、勤務色の細線と文字は単日と共通にする。 */
+.month-event-chip[data-shift-label]:is([data-joined-before],[data-joined-after])[data-metal-label-color] {
+  background-color:transparent!important;
+  background-size:100% 100%!important;
+  border-radius:4px!important;
+  border:none!important;
+  box-shadow:inset 0 -2px var(--event-stripe),inset 0 1px #ffffff60!important;
+}
+.month-event-chip[data-shift-label] + .month-event-connector path:not([fill=none]) {
+  fill:var(--finish-base,var(--color-accent))!important;
+}
+
+.month-event-chip[data-shift-label][data-joined-before][data-metal-label-color] {
+  border-top-left-radius:0!important;
+  border-bottom-left-radius:0!important;
+}
+.month-event-chip[data-shift-label][data-joined-after][data-metal-label-color] {
+  border-top-right-radius:0!important;
+  border-bottom-right-radius:0!important;
+}
+/* 同じ段を横切る部分でも勤務色の下線を途切れさせない。文字やタップ範囲は広げない。 */
+.month-event-slot:has(> .month-event-connector[data-lane-offset="0"]) > .month-event-chip[data-shift-label][data-joined-after][data-metal-label-color] {
+  overflow:visible!important;
+}
+.month-event-slot:has(> .month-event-connector[data-lane-offset="0"]) > .month-event-chip[data-shift-label][data-joined-after][data-metal-label-color]::after {
+  content:""!important;
+  position:absolute!important;
+  inset:0 auto 0 100%!important;
+  width:5px!important;
+  height:auto!important;
+  background:none!important;
+  border:0!important;
+  border-radius:0!important;
+  opacity:1!important;
+  box-shadow:inset 0 -2px var(--event-stripe),inset 0 1px #ffffff60!important;
+  pointer-events:none;
 }
