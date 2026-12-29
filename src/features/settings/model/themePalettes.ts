@@ -1,14 +1,12 @@
 /** 設定の色見本と画面に共通で使う配色アセット。 */
 export const themePalettes = {
-  sakura: { label: '桜', colors: ['#fff8fa', '#f8eaf0', '#ffffff', '#35232c', '#72505f', '#ab8998', '#a52c62', '#fbe1ed', '#ffffff', '#e8cbd7', '#b72e2e'] },
-  leaf: { label: '若葉', colors: ['#f7fcf6', '#eaf3e7', '#ffffff', '#233322', '#526a4e', '#8fa58b', '#326c36', '#dcefd9', '#ffffff', '#cadfc6', '#b5362b'] },
-  ocean: { label: '海', colors: ['#f5fbff', '#e5f1f8', '#ffffff', '#193344', '#476577', '#88a1b0', '#086d9e', '#d8effa', '#ffffff', '#c4dce9', '#b5362b'] },
-  lavender: { label: 'ラベンダー', colors: ['#fbf8ff', '#eee8f7', '#ffffff', '#302641', '#665577', '#a192b3', '#7042a8', '#ebe0fa', '#ffffff', '#d9cce8', '#b5362b'] },
-  glass: { label: 'ガラス', colors: ['#eef6fb', '#dfeaf3', '#ffffff', '#14283a', '#3e576b', '#869cad', '#0a6fa5', '#d2eaf7', '#ffffff', '#c3d9e8', '#b5362b'] },
-  // 磨いた金: 白寄りの明部・温かい金・黒っぽいブロンズの陰影。アクセントは白地で4.5:1以上の濃い金。
-  gold: { label: 'ゴールド', colors: ['#f5eddc', '#e9dcc0', '#fffaf0', '#2a1d0c', '#5e4a2a', '#a08f72', '#8a6110', '#f1e2bd', '#ffffff', '#d8c59c', '#b3261e'] },
-  // 鏡面の銀: 無彩色の白・グレー・チャコール。色付き予定の意味を変えないよう面は無彩色に保つ。
-  silver: { label: 'シルバー', colors: ['#eceef1', '#dde0e5', '#fbfcfd', '#16191e', '#474d57', '#8d939c', '#3f4754', '#dfe3e9', '#ffffff', '#c4c9d1', '#b3261e'] },
+  sakura: { label: '桜', colors: ['#fff1ed', '#f8dee4', '#fff3f5', '#482432', '#6d4d59', '#997f88', '#a43459', '#f1d6de', '#ffffff', '#dacace', '#ae2440'] },
+  leaf: { label: '若葉', colors: ['#e7f2e2', '#cae1d4', '#ebf7ef', '#142f27', '#3f574f', '#73877f', '#116448', '#cae1d6', '#ffffff', '#c0cfc7', '#ae2440'] },
+  ocean: { label: '海', colors: ['#063047', '#034556', '#062e42', '#e5fcff', '#b8d3d9', '#83a1ac', '#62ebdd', '#144a59', '#063047', '#335768', '#ffa8ae'] },
+  lavender: { label: 'ラベンダー', colors: ['#ede6ff', '#e2d7f4', '#f6f1ff', '#36234e', '#5c4c71', '#8a7e9c', '#643aa1', '#e0d6f1', '#ffffff', '#d0c8dc', '#ae2440'] },
+  glass: { label: 'ガラス', colors: ['#def6fe', '#cdeaf4', '#e8faff', '#0c3646', '#385d6b', '#6d8c97', '#006579', '#c5e4eb', '#ffffff', '#bcd3da', '#ae2440'] },
+  gold: { label: 'ゴールド', colors: ['#201b19', '#392c1f', '#231d19', '#fff3d9', '#d3c8b3', '#9e9585', '#f2cb7c', '#423728', '#201b19', '#4f483f', '#ffa8ae'] },
+  silver: { label: 'シルバー', colors: ['#e3e6eb', '#cdd0d8', '#f2f4f8', '#1b2330', '#464d58', '#7a7f88', '#394b65', '#d6dbe2', '#ffffff', '#c7cad0', '#ae2440'] },
 } as const;
 
 export const paletteTokens = ['surface-base', 'surface-sunken', 'surface-raised', 'ink-primary', 'ink-secondary', 'ink-disabled', 'accent', 'accent-weak', 'on-accent', 'border-hairline', 'danger'] as const;

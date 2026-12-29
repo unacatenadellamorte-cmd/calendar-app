@@ -1,0 +1,194 @@
+/* 第2案の配色。写真の有無にかかわらず同じ文字色とアクセントを使う。 */
+/* 白磁 */
+:root[data-glass]:not([data-theme]), :root[data-theme=light] {
+  --finish-end: #d7dfe3;
+  --finish-glow: #a5baca;
+  --color-surface-base: #f8f6f0!important;
+  --color-surface-sunken: #eef0ef!important;
+  --color-surface-raised: #fffdf7!important;
+  --color-ink-primary: #202d3a!important;
+  --color-ink-secondary: #4d5760!important;
+  --color-ink-disabled: #82898d!important;
+  --color-accent: #305b72!important;
+  --color-accent-weak: #e0e5e3!important;
+  --color-on-accent: #ffffff!important;
+  --color-border-hairline: #d2d3d1!important;
+  --color-danger: #ae2440!important;
+}
+/* 夜紺 */
+:root[data-theme="dark"] {
+  --finish-end: #253957;
+  --finish-glow: #486da4;
+  --color-surface-base: #101725!important;
+  --color-surface-sunken: #1a2941!important;
+  --color-surface-raised: #121e31!important;
+  --color-ink-primary: #f0f4ff!important;
+  --color-ink-secondary: #c4c9d6!important;
+  --color-ink-disabled: #8e96a4!important;
+  --color-accent: #99c9ff!important;
+  --color-accent-weak: #263850!important;
+  --color-on-accent: #101725!important;
+  --color-border-hairline: #3e495a!important;
+  --color-danger: #ffa8ae!important;
+}
+@media (prefers-color-scheme: dark) {
+:root[data-glass]:not([data-theme]) {
+  --finish-end: #253957;
+  --finish-glow: #486da4;
+  --color-surface-base: #101725!important;
+  --color-surface-sunken: #1a2941!important;
+  --color-surface-raised: #121e31!important;
+  --color-ink-primary: #f0f4ff!important;
+  --color-ink-secondary: #c4c9d6!important;
+  --color-ink-disabled: #8e96a4!important;
+  --color-accent: #99c9ff!important;
+  --color-accent-weak: #263850!important;
+  --color-on-accent: #101725!important;
+  --color-border-hairline: #3e495a!important;
+  --color-danger: #ffa8ae!important;
+}
+}
+/* 氷晶 */
+:root[data-theme="glass"] {
+  --finish-end: #a7d5e4;
+  --finish-glow: #71c4d9;
+}
+/* 花霞 */
+:root[data-theme="sakura"] {
+  --finish-end: #eec1cc;
+  --finish-glow: #e37e9d;
+}
+/* 青磁 */
+:root[data-theme="leaf"] {
+  --finish-end: #9dc3af;
+  --finish-glow: #62a187;
+}
+/* 深海 */
+:root[data-theme="ocean"] {
+  --finish-end: #006572;
+  --finish-glow: #00a6be;
+}
+/* 薄暮 */
+:root[data-theme="lavender"] {
+  --finish-end: #c6b2e5;
+  --finish-glow: #9b79ce;
+}
+/* 黒金 */
+:root[data-theme="gold"] {
+  --finish-end: #584128;
+  --finish-glow: #b58a42;
+}
+/* 白銀 */
+:root[data-theme="silver"] {
+  --finish-end: #999fab;
+  --finish-glow: #768397;
+}
+
+/* 旧ガラスと金属の装飾を対象部品だけで置き換え、操作面と日またぎの形状を維持する。 */
+:root[data-glass] {
+  --finish-paper: var(--color-surface-raised);
+  --finish-ink: var(--color-ink-primary);
+  --finish-line: color-mix(in srgb,var(--finish-ink) 15%,transparent);
+  --finish-pane: color-mix(in srgb,var(--finish-paper) min(94%, 120% * var(--gl-frost)), transparent);
+  --finish-fade: linear-gradient(180deg,var(--finish-paper),color-mix(in srgb,var(--finish-paper) 69%,transparent) 18%,transparent 41%,transparent 81%,var(--finish-paper));
+}
+:root[data-glass]:not([data-background=custom]) body::before {
+  background:var(--finish-fade),radial-gradient(ellipse 100% 60% at 98% 12%,color-mix(in srgb,var(--finish-glow) 75%,transparent),transparent 82%),
+    radial-gradient(ellipse 85% 50% at 0 90%,color-mix(in srgb,var(--finish-glow) 58%,transparent),transparent),
+    linear-gradient(140deg,var(--color-surface-base) 20%,var(--finish-end) 65%,var(--color-surface-base)) !important;
+}
+:root[data-background=custom][data-background-screen=photo] body::before {
+  background:var(--finish-fade),var(--app-background-image) center/cover !important;
+}
+.app-shell :is(.screen-header,.app-bottom-tabs,.calendar-view-switcher,.calendar-view-highlight,.calendar-date-nav,.calendar-search,.calendar-glass-panel,.calendar-date-button,.calendar-today-button,.shift-control,.calendar-label,.app-tab-highlight,.screen-actions button,.screen-header .bg-accent-weak)::before { content:none!important }
+.app-shell :is(.screen-header,.app-bottom-tabs,.calendar-view-switcher,.calendar-view-highlight,.calendar-date-nav,.calendar-search,.calendar-glass-panel,.calendar-date-button,.calendar-today-button,.shift-control,.calendar-label,.app-tab-highlight,.screen-actions button,.screen-header .bg-accent-weak)::after { content:none!important }
+.app-shell :is(.screen-header,.app-bottom-tabs,.calendar-view-switcher,.calendar-date-nav,.calendar-view-highlight,.app-tab-highlight) {
+  background:transparent!important; color:var(--finish-ink)!important; box-shadow:none!important; border:none!important;
+  backdrop-filter:none!important; text-shadow:none!important;
+}
+.screen-header { background:color-mix(in srgb,var(--finish-paper) 80%,transparent)!important; backdrop-filter:blur(14px)!important }
+.app-shell .app-bottom-tabs { background:var(--finish-paper)!important; border-top:1px solid var(--finish-line)!important }
+.app-bottom-tabs [aria-current] { box-shadow:inset 0 2px var(--color-accent)!important }
+.app-bottom-tabs [aria-current],.app-bottom-tabs [aria-current] *,.screen-actions button,.screen-header .bg-accent-weak,.calendar-pay { color:var(--color-accent)!important }
+.app-bottom-tabs :is(a,button):not([aria-current]),.calendar-view-option,.calendar-date-nav h2 button { color:var(--finish-ink)!important;text-shadow:none!important }
+.app-shell .calendar-view-switcher { width:94%!important;margin:0 auto!important;padding:0!important;border-radius:0!important;box-shadow:inset 0 -1px var(--finish-line)!important }
+.calendar-view-option[aria-checked=true] {color:var(--color-accent)!important;box-shadow:inset 0 -2px var(--color-accent)!important;border-radius:0!important}
+.calendar-date-nav {padding:2px 5px!important}
+.calendar-date-nav>div {order:-1;margin-left:3px;display:block!important}
+.calendar-date-nav h2 button {font-size:clamp(17px,6vw,25px)!important;letter-spacing:-.04em;min-height:34px!important;font-weight:650}
+.calendar-pay {font-size:13px!important;letter-spacing:.04em}
+.calendar-date-button {font:400 26px/38px sans-serif!important;padding-bottom:3px!important}
+.calendar-today-button {padding-inline:clamp(9px,4vw,17px)!important;font-weight:600}
+:is(.calendar-date-button,.calendar-today-button,.shift-control,.screen-actions button,.screen-header .bg-accent-weak,.calendar-label.aspect-square) {
+  background:linear-gradient(164deg,#ffffff26,transparent 44%,#1018260a),color-mix(in srgb,var(--finish-paper) 76%,transparent)!important;
+  border-width:1px!important;border-style:solid!important;border-inline-color:var(--finish-line)!important;border-bottom-color:var(--finish-line)!important;border-radius:24px!important;
+  box-shadow:inset 0 1px 1px #ffffff8a,inset 0 -1.5px 1.5px #0b17221c,0 1px 1px #07122525,0 4px 8px #09132b12!important;
+  backdrop-filter:blur(10px)!important;text-shadow:none!important;filter:none!important;
+}
+:is(.calendar-date-button,.calendar-today-button,.shift-control,.calendar-label.aspect-square) {color:var(--finish-ink)!important}
+.shift-control svg {width:27px!important;filter:none!important;stroke:currentColor!important}
+.screen-actions button {padding-inline:10px!important;font-size:12px!important;font-weight:600}
+.calendar-label.aspect-square {border-radius:16px!important;border-top-width:3px!important;;backdrop-filter:none!important}
+.calendar-search {position:relative;margin:0 4px 14px!important;border-radius:23px!important;padding:0!important;background:color-mix(in srgb,var(--finish-paper) 75%,transparent)!important;backdrop-filter:blur(14px)!important;box-shadow:inset 0 1px 3px #13213622,0 1px 1px #fff5!important;border:1px solid var(--finish-line)!important}
+.calendar-search:has(select) {padding:0 8px 10px!important}
+.calendar-search>input {background:transparent!important;padding-left:37px!important;border:none!important;box-shadow:none!important;font-size:16px}
+.calendar-glass-panel {border-radius:20px!important;border:1px solid #ffffff70!important;background:var(--finish-pane)!important;box-shadow:inset 0 1px 2px #fff6,0 8px 23px #09132820!important;backdrop-filter:var(--glass-refraction-filter,) blur(var(--gl-blur))!important}
+.calendar-glass-panel>.grid {background:color-mix(in srgb,var(--finish-paper) 26%,transparent)!important}
+.month-cell {border-color:var(--finish-line)!important;background:transparent!important;box-shadow:none!important}
+.month-cell.ring-2 {border-radius:11px!important;box-shadow:inset 0 0 0 1.4px var(--color-accent)!important}
+.month-cell.bg-surface-sunken>* {opacity:.78}
+.month-cell [data-day-button][aria-pressed=true] {background:var(--color-accent)!important;color:var(--color-on-accent)!important;text-shadow:none!important}
+.month-event-chip {font-weight:600!important;text-shadow:none!important;filter:none!important}
+.month-event-chip:not([data-joined-before],[data-joined-after]) {
+  border:0!important;border-radius:4px!important;padding-inline:4px 2px!important;
+  color:var(--finish-ink)!important;background:linear-gradient(165deg,#ffffff12,transparent 60%),color-mix(in srgb,var(--finish-paper) 93%,var(--event-stripe))!important;
+  box-shadow:inset 2px 0 var(--event-stripe),inset 0 1px #fff4,inset 0 -1px #04142912,0 1px 2px #0d112023!important;
+}
+.month-event-chip[data-shift-label]:not([data-joined-before],[data-joined-after]) {
+  background:linear-gradient(165deg,#ffffff25,transparent 60%,#131a291a),var(--color-accent)!important;
+  color:var(--color-on-accent)!important;box-shadow:inset 0 -2px var(--event-stripe),inset 0 1px #ffffff60,0 1px 3px #10162230!important;
+  padding-inline:2px!important;text-align:center!important;
+}
+.month-event-chip[data-shift-label] .month-event-title:not(.is-marquee)>span {justify-content:center}
+.month-event-chip .month-event-title {color:inherit!important;text-shadow:none!important}
+:root[data-theme=gold] {--finish-metal:url('./assets/polished-gold.webp');--finish-base:#efd398}
+:root[data-theme=silver] {--finish-metal:url('./assets/strip-silver-brushed.webp');--finish-base:#d5d9de}
+:root:is([data-theme=gold],[data-theme=silver]) :is(.calendar-date-button,.calendar-today-button,.shift-control,.screen-actions button:last-child,.calendar-label.aspect-square) {
+  background:linear-gradient(167deg,#fff5,transparent 55%,#0001),linear-gradient(color-mix(in srgb,var(--finish-base) calc(72% - 30% * var(--metal-gloss,.85)),transparent) 0 100%),var(--finish-metal) center/125% 130%,var(--finish-base)!important;
+  color:#221e19!important;box-shadow:inset 0 1px 1px #ffffffe0,inset 0 -2px 2px #23180742,inset 1px 0 1px #fff7,0 1px 1px #0004,0 4px 9px #0002!important;
+}
+:root:is([data-theme=gold],[data-theme=silver]) :is(.shift-control,.calendar-label.aspect-square,.screen-actions button:last-child) * {color:#221e19!important;text-shadow:none!important}
+:root:is([data-theme=gold],[data-theme=silver]) .month-event-chip[data-shift-label]:not([data-joined-before],[data-joined-after]) {background:linear-gradient(117deg,#fff3,transparent 40%,#fff5 90%),var(--finish-base)!important;color:#211d19!important}
+@media (prefers-reduced-transparency:reduce) {
+  .app-shell :is(.calendar-glass-panel,.calendar-search,.screen-header,.calendar-date-nav,.calendar-view-switcher) {background:var(--finish-paper)!important;backdrop-filter:none!important}
+}
+.screen-header h1,.calendar-glass-panel>.grid>div:not(.month-cell),.month-cell [data-day-button]:not([aria-pressed=true]),.month-cell>button.self-start {
+  color:var(--finish-ink)!important;text-shadow:0 0 3px var(--finish-paper),0 0 6px var(--finish-paper)!important;
+  -webkit-text-stroke:0!important;
+}
+.screen-header h1 {text-shadow:none!important}
+.screen-actions>div {gap:6px!important}
+.month-cell>button.self-start {font-size:10px!important;line-height:13px!important;white-space:nowrap}
+.month-event-chip .month-event-title>span {display:inline-flex;align-items:center;gap:2px}
+.month-event-chip[data-shift-label] .month-event-title:not(.is-marquee)>span {min-width:100%}
+.month-event-chip svg {color:inherit!important;filter:none!important}
+.month-event-chip:not([data-joined-before],[data-joined-after]) .month-event-title * {color:inherit!important;text-shadow:none!important}
+.calendar-view-switcher,.calendar-date-nav {text-shadow:0 0 4px var(--finish-paper)!important}
+.app-shell .screen-header {background:color-mix(in srgb,var(--finish-paper) 78%,transparent)!important;backdrop-filter:blur(12px)!important}
+.app-shell .calendar-glass-panel>.grid {background:color-mix(in srgb,var(--finish-paper) calc(42% * var(--gl-frost)),transparent)!important}
+@media (max-width:360px) {
+  .calendar-date-nav {gap:4px!important;padding-inline:0!important}
+  .screen-actions button {padding-inline:6px!important}
+}
+@media (prefers-reduced-transparency:reduce) {
+  .app-shell .screen-header {background:var(--finish-paper)!important;backdrop-filter:none!important}
+  .app-shell :is(.calendar-date-button,.calendar-today-button,.shift-control,.screen-actions button,.screen-header .bg-accent-weak) {backdrop-filter:none!important}
+}
+.calendar-glass-panel .grid.text-center>.py-1,.calendar-glass-panel [data-day-button]:not(.bg-accent):not([aria-pressed=true]) {
+  color:var(--finish-ink)!important;text-shadow:0 0 2px var(--finish-paper),0 0 5px var(--finish-paper)!important;
+}
+.calendar-glass-panel .grid.text-center {background:color-mix(in srgb,var(--finish-paper) 54%,transparent)!important}
+
+@media (prefers-reduced-transparency:reduce) {
+  .app-shell .calendar-label.aspect-square {background-color:var(--finish-paper)!important}
+}

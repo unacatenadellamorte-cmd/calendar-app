@@ -334,15 +334,18 @@ export function CalendarScreen({
       />
 
       <div
-        className="mb-3 flex flex-col gap-2 rounded-md border border-border-hairline bg-surface-raised p-3"
+        className="calendar-search mb-3 flex flex-col gap-2 rounded-md border border-border-hairline bg-surface-raised p-3"
         onFocus={() => setSearchFocused(true)}
         onBlur={(event) => {
           // 条件欄の内側へのフォーカス移動では閉じない。
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSearchFocused(false);
         }}
       >
-        <input
-          ref={searchInputRef}
+          <svg aria-hidden="true" className="pointer-events-none absolute left-4 top-3" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+            <circle cx="10" cy="10" r="7" /><path d="M15 15L21 21" />
+          </svg>
+          <input
+            ref={searchInputRef}
           aria-label={t('予定を検索')}
           placeholder={t('予定を検索')}
           value={searchQuery}

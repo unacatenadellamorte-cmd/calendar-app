@@ -95,6 +95,7 @@ export function EventChip({
       }}
       style={{
         ...style,
+        '--event-stripe': color,
         borderColor: color,
         ...(filled
           ? {
@@ -120,6 +121,7 @@ export function EventChip({
         } : {}),
       } as CSSProperties}
       data-metal-label-color={filled || undefined}
+      data-shift-label={calendar?.isShift || !!event.shiftTemplateId || undefined}
       data-event-id={event.id}
       data-joined-before={connection?.joinedBefore || undefined}
       data-joined-after={connection?.joinedAfter || undefined}

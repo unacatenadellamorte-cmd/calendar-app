@@ -52,36 +52,18 @@ describe('applyTheme', () => {
     applyTheme('system');
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
   });
-  it('濃色テーマはSystemBarsへ白アイコン用のDARKを渡す', () => {
+  it('各テーマの上部と下部を本文パレットに合わせ、明暗に応じてアイコンを切り替える', () => {
     const setStyle = vi.mocked(SystemBars.setStyle);
-    setStyle.mockClear();
-    applyTheme('dark');
-    expect(setStyle).toHaveBeenCalledWith({ style: SystemBarsStyle.Dark });
-    applyTheme('system');
-    expect(setStyle).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Dark });
-    applyTheme('light');
-    expect(setStyle).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Dark });
-    // ガラスは明るい曇りガラスの上部面なので、濃いアイコンと濃い文字にする。
-    applyTheme('glass');
-    expect(setStyle).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Light });
-    expect(document.documentElement.style.getPropertyValue('--color-chrome-ink')).toBe('#14283a');
-    expect(Capacitor.isNativePlatform).toHaveBeenCalled();
-  });
-  it('ゴールドは黒っぽいブロンズの帯に白文字、シルバーは明るい銀の帯に濃い文字', () => {
-    const setStyle = vi.mocked(SystemBars.setStyle);
-    applyTheme('gold');
-    expect(setStyle).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Dark });
-    expect(document.documentElement.style.getPropertyValue('--color-chrome-surface')).toBe('#3a2911');
-    expect(document.documentElement.style.getPropertyValue('--color-chrome-ink')).toBe('#fff4dc');
-    expect(document.documentElement.style.colorScheme).toBe('light');
-    applyTheme('silver');
-    expect(setStyle).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Light });
-    expect(document.documentElement.style.getPropertyValue('--color-chrome-surface')).toBe('#d3d7dd');
-    expect(document.documentElement.style.getPropertyValue('--color-chrome-ink')).toBe('#16191e');
-    // 既存テーマの値は変えない。
-    applyTheme('sakura');
-    expect(setStyle).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Dark });
-    expect(document.documentElement.style.getPropertyValue('--color-chrome-ink')).toBe('#ffffff');
+    for (const theme of ['light', 'dark', 'ocean', 'glass', 'sakura', 'leaf', 'gold', 'silver', 'lavender', 'system'] as const) {
+      applyTheme(theme);
+      expect(Capacitor.isNativePlatform).toHaveBeenCalled();
+      const dark = ['dark', 'ocean', 'gold'].includes(theme);
+      expect(setStyle).toHaveBeenLastCalledWith({
+        style: theme === 'system' ? SystemBarsStyle.Default : dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+      });
+      expect(document.documentElement.style.getPropertyValue('--color-chrome-ink')).toBe('var(--color-ink-primary)');
+      expect(document.documentElement.style.colorScheme).toBe(theme === 'system' ? 'light dark' : dark ? 'dark' : 'light');
+    }
   });
   it('不明な保存値(例: 旧版にない名前)はsystemへ戻す', () => {
     window.localStorage.setItem('calendar-app.theme', 'platinum');
